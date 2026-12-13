@@ -22,6 +22,7 @@ progress{width:100%;accent-color:var(--main)}
 header{text-align:center;color:#fff;padding:28px 16px 20px;border-radius:50% 50% 16px 16px/70px 70px 16px 16px;border-bottom:5px solid #d9ae4a;background:repeating-linear-gradient(45deg,#ffffff0d 0 2px,transparent 2px 18px),repeating-linear-gradient(-45deg,#ffffff0d 0 2px,transparent 2px 18px),#0a5446;margin-bottom:14px}
 header div{font:700 88px/1.5 Amiri,serif;color:#f4d68a}header h1{margin:0;font:700 30px/1.8 Amiri,serif}header p{margin:4px 0 0}
 section{border-top:4px solid #d9ae4a;box-shadow:0 4px 14px #0a54461a}h2{color:var(--main)}button,select,input{min-height:42px}button{font-weight:600}
+details{flex-basis:100%}summary{cursor:pointer;padding:8px 0;color:var(--main)}.ayat{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px}
 #resit{position:fixed;inset:0;overflow:auto;background:#fff;color:#111;padding:24px;z-index:9}
 #resit div{max-width:420px;margin:auto}#resit td{padding:4px 12px 4px 0;vertical-align:top}#resit button{background:#0a5446;color:#fff;margin:12px 8px 0 0}
 @media print{main,#resit button{display:none}#resit{position:static}}
@@ -78,15 +79,25 @@ function bahagianUlasan(){
  const u=ulasan.find(x=>x.tarikh===hari());
  return `<section><h2>Ulasan Harian Guru</h2>`+(guru?`<div>Tarikh: ${dmy(hari())}</div><textarea id="ul" rows="3" style="width:100%" maxlength="500" placeholder="Jika ada">${u?esc(u.teks):""}</textarea><div class="row"><button class="on" id="simpanUl">Simpan ulasan</button></div>`:"")+(tapis(ulasan).map(x=>`<div class="li"><span><span class="mute">${dmy(x.tarikh)}</span><br>${esc(x.teks)}</span></div>`).join("")||'<p class="mute">Tiada ulasan.</p>')+"</section>";
 }
+const AYAT=[6,5,4,5,3,6,3,7,4,5,9,3,8,11,11,8,8,5,19,8,8,11,30,30,31,83,11,60];
+const terkini=(j,x)=>nilai.find(n=>n.jenis===j&&n.butir===x)||{};
 function senarai(list,jenis,tajuk){
- const cari=x=>(nilai.find(n=>n.jenis===jenis&&n.butir===x)||{}).status||"";
- const n=list.filter(x=>cari(x)==="A").length;
- return `<section><h2>${tajuk}</h2><div>${n} daripada ${list.length} mendapat A</div><progress max="${list.length}" value="${n}"></progress>`+list.map(x=>{const v=cari(x);
- return `<div class="li"><span>${x}</span>${guru?`<select data-jenis="${jenis}" data-butir="${x}" aria-label="${x}">`+["","A","Mengulang"].map(o=>`<option value="${o}"${o===v?" selected":""}>${o||"Belum dinilai"}</option>`).join("")+"</select>":`<span class="${v==="A"?"a":v?"u":"mute"}">${v||"Belum dinilai"}</span>`}</div>`}).join("")+"</section>";
+ const n=list.filter(x=>terkini(jenis,x).status==="A").length;
+ return `<section><h2>${tajuk}</h2><div>${n} daripada ${list.length} mendapat A</div><progress max="${list.length}" value="${n}"></progress>`+list.map((x,i)=>{const d=terkini(jenis,x),v=d.status||"Belum dinilai",jum=jenis==="hafazan"?AYAT[i]:0;
+ let h=`<div class="li"><span>${x}${jum?`<br><span class="mute">${d.ayat?"Ayat "+d.ayat+" daripada "+jum:jum+" ayat"}</span>`:""}</span>`;
+ if(!guru)return h+`<span class="${v==="A"?"a":v==="Mengulang"?"u":"mute"}">${v}</span></div>`;
+ h+=`<select data-jenis="${jenis}" data-butir="${x}" aria-label="Gred ${x}">`+["Belum dinilai","A","Mengulang"].map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")+"</select>";
+ if(jum)h+=`<details><summary>Pilih ayat berhenti</summary><div class="ayat">${Array.from({length:jum},(_,k)=>`<button data-ayat="${k+1}" data-surah="${x}" class="${d.ayat===k+1?"on":""}">${k+1}</button>`).join("")}</div></details>`;
+ return h+"</div>"}).join("")+"</section>";
+}
+async function simpanNilai(jenis,butir,ubah){
+ const lama=terkini(jenis,butir);
+ await q(db.from("penilaian").upsert({murid_id:id,jenis,butir,tarikh:today(),ayat:lama.ayat||null,status:lama.tarikh===today()?lama.status:"Belum dinilai",...ubah},{onConflict:"murid_id,jenis,butir,tarikh"}));
+ await muat();
 }
 function sejarah(){
  const L=nilai.filter(n=>!pilih||n.tarikh===pilih).slice(0,pilih?100:30);
- return `<section><h2>Sejarah hafazan dan solat</h2>`+(L.map(n=>`<div class="li"><span>${n.tarikh.split("-").reverse().join("/")}<br><span class="mute">${esc(n.butir)}</span></span><span class="${n.status==="A"?"a":"u"}">${n.status}</span></div>`).join("")||`<p class="mute">${pilih?"Tiada penilaian pada tarikh ini.":"Belum ada penilaian."}</p>`)+"</section>";
+ return `<section><h2>Sejarah hafazan dan solat</h2>`+(L.map(n=>`<div class="li"><span>${n.tarikh.split("-").reverse().join("/")}<br><span class="mute">${esc(n.butir)}${n.ayat?", ayat "+n.ayat:""}</span></span><span class="${n.status==="A"?"a":"u"}">${n.status}</span></div>`).join("")||`<p class="mute">${pilih?"Tiada penilaian pada tarikh ini.":"Belum ada penilaian."}</p>`)+"</section>";
 }
 function papar(){
  const m=murid.find(x=>x.id===id);
@@ -123,6 +134,7 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
   else if(b.id==="bil"){const bl=$("bln").value,j=+$("jm").value;if(!bl||!(j>0))return ralat("Pilih bulan dan isi jumlah yuran.");await q(db.from("yuran").upsert({murid_id:id,bulan:bl+"-01",jumlah:j},{onConflict:"murid_id,bulan"}))}
   else if(b.dataset.bayar)await q(db.from("yuran").update({dibayar:b.dataset.kaedah?today():null,kaedah:b.dataset.kaedah||null}).eq("id",b.dataset.bayar));
   else if(b.dataset.padambil)await q(db.from("yuran").delete().eq("id",b.dataset.padambil));
+  else if(b.dataset.ayat){const n=+b.dataset.ayat,x=b.dataset.surah;return await simpanNilai("hafazan",x,{ayat:terkini("hafazan",x).ayat===n?null:n})}
   else if(b.id==="simpanUl"){const t=$("ul").value.trim(),k={murid_id:id,tarikh:hari()};await q(t?db.from("ulasan").upsert({...k,teks:t},{onConflict:"murid_id,tarikh"}):db.from("ulasan").delete().match(k))}
   else if(b.dataset.padam)await q(db.from("rekod_bacaan").delete().eq("id",b.dataset.padam));
   await muat();
@@ -132,8 +144,7 @@ $("isi").onchange=async e=>{const s=e.target;
  try{
   if(s.id==="cari"){pilih=s.value;papar()}
   else if(s.id==="murid"){id=+s.value;await muat()}
-  else if(s.dataset.jenis){const k={murid_id:id,jenis:s.dataset.jenis,butir:s.dataset.butir};
-   await q(s.value?db.from("penilaian").upsert({...k,status:s.value,tarikh:today()},{onConflict:"murid_id,jenis,butir,tarikh"}):db.from("penilaian").delete().match({...k,tarikh:today()}));await muat()}
+  else if(s.dataset.jenis)await simpanNilai(s.dataset.jenis,s.dataset.butir,{status:s.value});
  }catch(x){}
 };
 muat().catch(()=>{});
