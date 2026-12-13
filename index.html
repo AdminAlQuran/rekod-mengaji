@@ -13,7 +13,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
 main{max-width:620px;margin:auto;padding:16px}h1{font-size:26px;margin:0 0 12px;font-weight:800}h2{font-size:17px;margin:0 0 8px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
-button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
 button{cursor:pointer}button.on{background:var(--main);color:var(--on);border-color:var(--main)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}.row>*{flex:1 1 110px}
 .li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
@@ -37,7 +37,9 @@ const SURAH="An-Nas,Al-Falaq,Al-Ikhlas,Al-Masad,An-Nasr,Al-Kafirun,Al-Kawthar,Al
 const SOLAT=["Takbiratul ihram","Al-Fatihah","Tahiyat akhir","Selawat ke atas Nabi","Salam pertama"];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date().toLocaleDateString("en-CA");
-let guru=false,murid=[],id=null,rec=[],nilai=[],pilih="";
+let guru=false,murid=[],id=null,rec=[],nilai=[],pilih="",hadir=[],yuran=[],ulasan=[];
+const dmy=t=>t.split("-").reverse().join("/");
+const hari=()=>pilih||today();
 const nama=n=>n>6?"Al-Quran":"Iqra "+n;
 const tahap=m=>rec.reduce((n,r)=>r.tamat&&r.gred==="A"?Math.max(n,Math.min(r.tahap+1,7)):n,m.tahap_mula);
 const ralat=t=>$("ralat").textContent=t;
@@ -56,7 +58,22 @@ async function muat(){
  if(!murid.some(m=>m.id===id))id=murid[0]?murid[0].id:null;
  rec=id?await q(db.from("rekod_bacaan").select("*").eq("murid_id",id).order("tarikh",{ascending:false}).order("id",{ascending:false})):[];
  nilai=id?await q(db.from("penilaian").select("*").eq("murid_id",id).order("tarikh",{ascending:false})):[];
+ const ambil=(t,k)=>id?q(db.from(t).select("*").eq("murid_id",id).order(k,{ascending:false})):[];
+ [hadir,yuran,ulasan]=await Promise.all([ambil("kehadiran","tarikh"),ambil("yuran","bulan"),ambil("ulasan","tarikh")]);
  papar();
+}
+const tapis=L=>pilih?L.filter(x=>x.tarikh===pilih):L.slice(0,30);
+const statusYuran=y=>y.dibayar?"Bayar":today()>y.bulan.slice(0,8)+"09"?"Tunggakan":"Belum Bayar";
+function kehadiran(){
+ return `<section><h2>Kehadiran</h2>`+(guru?`<div>Tarikh: ${dmy(hari())}</div><div class="row">${["Hadir","Tidak Hadir","Lewat"].map(x=>`<button data-hadir="${x}" class="${hadir.some(h=>h.tarikh===hari()&&h.status===x)?"on":""}">${x}</button>`).join("")}</div>`:"")+(tapis(hadir).map(h=>`<div class="li"><span>${dmy(h.tarikh)}</span><span class="${h.status==="Hadir"?"a":"u"}">${h.status}</span></div>`).join("")||'<p class="mute">Tiada rekod kehadiran.</p>')+"</section>";
+}
+function bahagianYuran(){
+ const tg=yuran.filter(y=>statusYuran(y)==="Tunggakan").reduce((n,y)=>n+Number(y.jumlah),0);
+ return `<section><h2>Yuran bulanan</h2><div class="${tg?"u":"a"}">Jumlah tunggakan: RM${tg.toFixed(2)}</div><div class="mute">Bayaran dibuka 25hb dan perlu dijelaskan selewatnya 9hb bulan berikutnya.</div>`+(guru?`<div class="row"><input id="bln" type="month" aria-label="Bulan yuran"><input id="jm" type="number" min="1" step="0.01" placeholder="Jumlah RM"><button id="bil">Simpan bil</button></div>`:"")+yuran.map(y=>{const t=statusYuran(y);return `<div class="li"><span>${y.bulan.slice(5,7)}/${y.bulan.slice(0,4)}<br><span class="mute">RM${Number(y.jumlah).toFixed(2)}</span></span><span class="${t==="Bayar"?"a":"u"}">${t}</span>${guru?`<button data-bayar="${y.id}" data-nilai="${y.dibayar?"":today()}">${y.dibayar?"Batal bayaran":"Tanda dibayar"}</button>`:""}</div>`}).join("")+"</section>";
+}
+function bahagianUlasan(){
+ const u=ulasan.find(x=>x.tarikh===hari());
+ return `<section><h2>Ulasan Harian Guru</h2>`+(guru?`<div>Tarikh: ${dmy(hari())}</div><textarea id="ul" rows="3" style="width:100%" maxlength="500" placeholder="Jika ada">${u?esc(u.teks):""}</textarea><div class="row"><button class="on" id="simpanUl">Simpan ulasan</button></div>`:"")+(tapis(ulasan).map(x=>`<div class="li"><span><span class="mute">${dmy(x.tarikh)}</span><br>${esc(x.teks)}</span></div>`).join("")||'<p class="mute">Tiada ulasan.</p>')+"</section>";
 }
 function senarai(list,jenis,tajuk){
  const cari=x=>(nilai.find(n=>n.jenis===jenis&&n.butir===x)||{}).status||"";
@@ -74,11 +91,10 @@ function papar(){
  if(guru)h+=`<section><h2>Daftar murid</h2><div class="row"><input id="nb" placeholder="Nama murid"><select id="tb" aria-label="Tahap mula">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}">${nama(n)}</option>`).join("")}</select><button id="tambah">Daftar murid</button></div></section>`;
  if(!m){$("isi").innerHTML=h+`<section>${guru?"Belum ada murid. Daftarkan murid pertama.":"Belum ada anak disambungkan ke akaun ini. Sila hubungi guru."}</section>`;return}
  const t=tahap(m);
- h+=`<div class="row" style="margin-top:12px"><select id="murid" aria-label="Pilih murid">${murid.map(x=>`<option value="${x.id}"${x.id===id?" selected":""}>${esc(x.nama)}</option>`).join("")}</select></div><section><h2>Tahap semasa: ${nama(t)}</h2>`;
- if(guru)h+=`<div class="row"><input id="tk" type="date" value="${today()}" aria-label="Tarikh"><input id="ms" type="number" min="1" max="604" placeholder="Muka surat"><select id="gr" aria-label="Gred">${(t>6?"ABCDE":"ABCD").split("").map(g=>`<option>${g}</option>`).join("")}</select></div>${t<7?`<label><input type="checkbox" id="tm"> Tamat ${nama(t)} (gred A sahaja)</label>`:""}<div class="row"><button class="on" id="simpan">Simpan bacaan</button></div>`;
- h+=`<div class="row"><label for="cari">Cari ikut tarikh</label><input id="cari" type="date" value="${pilih}"><button id="semua">Semua tarikh</button></div>`;
- h+=(pilih?rec.filter(r=>r.tarikh===pilih):rec.slice(0,30)).map(r=>`<div class="li"><span>${r.tarikh.split("-").reverse().join("/")}<br><span class="mute">${nama(r.tahap)}, muka surat ${r.muka_surat}</span></span><span class="${r.gred==="A"||r.tahap>6?"a":"u"}">Gred ${r.gred}${r.gred!=="A"&&r.tahap<7?", mengulang":""}</span>${guru?`<button data-padam="${r.id}">Padam</button>`:""}</div>`).join("")||`<p class="mute">${pilih?"Tiada rekod pada tarikh ini.":"Belum ada rekod bacaan."}</p>`;
- $("isi").innerHTML=h+"</section>"+senarai(SURAH,"hafazan","Hafazan surah")+senarai(SOLAT,"solat","Bacaan solat")+sejarah();
+ h+=`<div class="row" style="margin-top:12px"><select id="murid" aria-label="Pilih murid">${murid.map(x=>`<option value="${x.id}"${x.id===id?" selected":""}>${esc(x.nama)}</option>`).join("")}</select></div><div class="row"><label for="cari">Pilih tarikh</label><input id="cari" type="date" value="${pilih}"><button id="semua">Semua tarikh</button></div>${kehadiran()}${bahagianYuran()}<section><h2>Tahap semasa: ${nama(t)}</h2>`;
+ if(guru)h+=`<div class="row"><input id="tk" type="date" value="${hari()}" aria-label="Tarikh"><input id="ms" maxlength="9" placeholder="Muka surat (cth 45-46)"><select id="gr" aria-label="Gred">${(t>6?"ABCDE":"ABCD").split("").map(g=>`<option>${g}</option>`).join("")}</select></div>${t<7?`<label><input type="checkbox" id="tm"> Tamat ${nama(t)} (gred A sahaja)</label>`:""}<div class="row"><button class="on" id="simpan">Simpan bacaan</button></div>`;
+ h+=(pilih?rec.filter(r=>r.tarikh===pilih):rec.slice(0,30)).map(r=>`<div class="li"><span>${r.tarikh.split("-").reverse().join("/")}<br><span class="mute">${nama(r.tahap)}, muka surat ${esc(r.muka_surat)}</span></span><span class="${r.gred==="A"||r.tahap>6?"a":"u"}">Gred ${r.gred}${r.gred!=="A"&&r.tahap<7?", mengulang":""}</span>${guru?`<button data-padam="${r.id}">Padam</button>`:""}</div>`).join("")||`<p class="mute">${pilih?"Tiada rekod pada tarikh ini.":"Belum ada rekod bacaan."}</p>`;
+ $("isi").innerHTML=h+"</section>"+senarai(SURAH,"hafazan","Hafazan surah")+senarai(SOLAT,"solat","Bacaan solat")+sejarah()+bahagianUlasan();
 }
 $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  if(b.dataset.padam&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
@@ -88,8 +104,12 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
   else if(b.id==="masuk"){const{error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("kl").value});if(error)return ralat("Log masuk gagal: "+error.message)}
   else if(b.id==="keluar"){await db.auth.signOut();id=null}
   else if(b.id==="tambah"){const n=$("nb").value.trim();if(!n)return ralat("Isi nama murid.");id=(await q(db.from("murid").insert({nama:n,tahap_mula:+$("tb").value}).select().single())).id}
-  else if(b.id==="simpan"){const ms=+$("ms").value;if(!$("tk").value||!Number.isInteger(ms)||ms<1||ms>604)return ralat("Isi tarikh dan muka surat yang sah.");
+  else if(b.id==="simpan"){const ms=$("ms").value.trim();if(!$("tk").value||!/^\d{1,3}(\s*[-,]\s*\d{1,3})?$/.test(ms))return ralat("Isi tarikh dan muka surat yang sah.");
    await q(db.from("rekod_bacaan").insert({murid_id:id,tarikh:$("tk").value,tahap:tahap(murid.find(x=>x.id===id)),muka_surat:ms,gred:$("gr").value,tamat:!!($("tm")&&$("tm").checked&&$("gr").value==="A")}))}
+  else if(b.dataset.hadir)await q(db.from("kehadiran").upsert({murid_id:id,tarikh:hari(),status:b.dataset.hadir},{onConflict:"murid_id,tarikh"}));
+  else if(b.id==="bil"){const bl=$("bln").value,j=+$("jm").value;if(!bl||!(j>0))return ralat("Pilih bulan dan isi jumlah yuran.");await q(db.from("yuran").upsert({murid_id:id,bulan:bl+"-01",jumlah:j},{onConflict:"murid_id,bulan"}))}
+  else if(b.dataset.bayar)await q(db.from("yuran").update({dibayar:b.dataset.nilai||null}).eq("id",b.dataset.bayar));
+  else if(b.id==="simpanUl"){const t=$("ul").value.trim(),k={murid_id:id,tarikh:hari()};await q(t?db.from("ulasan").upsert({...k,teks:t},{onConflict:"murid_id,tarikh"}):db.from("ulasan").delete().match(k))}
   else if(b.dataset.padam)await q(db.from("rekod_bacaan").delete().eq("id",b.dataset.padam));
   await muat();
  }catch(x){}finally{b.disabled=false}
