@@ -99,6 +99,15 @@ function sejarah(){
  const L=nilai.filter(n=>!pilih||n.tarikh===pilih).slice(0,pilih?100:30);
  return `<section><h2>Sejarah hafazan dan solat</h2>`+(L.map(n=>`<div class="li"><span>${n.tarikh.split("-").reverse().join("/")}<br><span class="mute">${esc(n.butir)}${n.ayat?", ayat "+n.ayat:""}</span></span><span class="${n.status==="A"?"a":"u"}">${n.status}</span>${guru?`<button data-set="${n.id}">↺ Set semula</button>`:""}</div>`).join("")||`<p class="mute">${pilih?"Tiada penilaian pada tarikh ini.":"Belum ada penilaian."}</p>`)+"</section>";
 }
+const dibuka=new Set();
+function lipat(){
+ document.querySelectorAll("#isi section").forEach(sec=>{
+  const L=sec.querySelectorAll(".li");if(L.length<=5)return;
+  const k=sec.querySelector("h2").textContent,o=dibuka.has(k);
+  L.forEach((l,i)=>l.style.display=!o&&i>=5?"none":"");
+  const b=document.createElement("button");b.dataset.lipat=k;b.textContent=o?"▲ Tutup":`▼ Lihat semua (${L.length})`;b.style.width="100%";sec.appendChild(b);
+ });
+}
 function papar(){
  const m=murid.find(x=>x.id===id);
  let h=`<div class="row"><span>Akses ${guru?"guru":"waris"}</span><button id="keluar">Log keluar</button></div>`;
@@ -109,6 +118,7 @@ function papar(){
  if(guru)h+=`<div class="row"><input id="tk" type="date" value="${hari()}" aria-label="Tarikh"><input id="ms" maxlength="9" placeholder="Muka surat (cth 45-46)"><select id="gr" aria-label="Gred">${(t>6?"ABCDE":"ABCD").split("").map(g=>`<option>${g}</option>`).join("")}</select></div>${t<7?`<label><input type="checkbox" id="tm"> Tamat ${nama(t)} (gred A sahaja)</label>`:""}<div class="row"><button class="on" id="simpan">Simpan bacaan</button></div>`;
  h+=(pilih?rec.filter(r=>r.tarikh===pilih):rec.slice(0,30)).map(r=>`<div class="li"><span>${r.tarikh.split("-").reverse().join("/")}<br><span class="mute">${nama(r.tahap)}, muka surat ${esc(r.muka_surat)}</span></span><span class="${r.gred==="A"||r.tahap>6?"a":"u"}">Gred ${r.gred}${r.gred!=="A"&&r.tahap<7?", mengulang":""}</span>${guru?`<button data-padam="${r.id}">Padam</button>`:""}</div>`).join("")||`<p class="mute">${pilih?"Tiada rekod pada tarikh ini.":"Belum ada rekod bacaan."}</p>`;
  $("isi").innerHTML=h+"</section>"+senarai(SURAH,"hafazan","Hafazan surah")+senarai(SOLAT,"solat","Bacaan solat")+sejarah()+bahagianUlasan();
+ lipat();
 }
 function janaResit(n){
  const y=yuran.find(x=>String(x.id)===n),m=murid.find(x=>x.id===id);if(!y||!y.dibayar)return;
@@ -122,6 +132,7 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  if(b.dataset.padam&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
  if(b.dataset.padambil&&b.textContent==="Padam bil"){b.textContent="Sahkan padam";return}
  if(b.dataset.set&&b.textContent!=="Sahkan set semula?"){b.textContent="Sahkan set semula?";return}
+ if(b.dataset.lipat){const k=b.dataset.lipat;dibuka.has(k)?dibuka.delete(k):dibuka.add(k);return papar()}
  if(b.dataset.resit)return janaResit(b.dataset.resit);
  ralat("");b.disabled=true;
  try{
