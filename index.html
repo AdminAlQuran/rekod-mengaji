@@ -37,7 +37,7 @@ const SURAH="An-Nas,Al-Falaq,Al-Ikhlas,Al-Masad,An-Nasr,Al-Kafirun,Al-Kawthar,Al
 const SOLAT=["Takbiratul ihram","Al-Fatihah","Tahiyat akhir","Selawat ke atas Nabi","Salam pertama"];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date().toLocaleDateString("en-CA");
-let guru=false,murid=[],id=null,rec=[],nilai=[];
+let guru=false,murid=[],id=null,rec=[],nilai=[],pilih="";
 const nama=n=>n>6?"Al-Quran":"Iqra "+n;
 const tahap=m=>rec.reduce((n,r)=>r.tamat&&r.gred==="A"?Math.max(n,Math.min(r.tahap+1,7)):n,m.tahap_mula);
 const ralat=t=>$("ralat").textContent=t;
@@ -55,7 +55,7 @@ async function muat(){
  murid=await q(db.from("murid").select("*").order("nama"));
  if(!murid.some(m=>m.id===id))id=murid[0]?murid[0].id:null;
  rec=id?await q(db.from("rekod_bacaan").select("*").eq("murid_id",id).order("tarikh",{ascending:false}).order("id",{ascending:false})):[];
- nilai=id?await q(db.from("penilaian").select("*").eq("murid_id",id)):[];
+ nilai=id?await q(db.from("penilaian").select("*").eq("murid_id",id).order("tarikh",{ascending:false})):[];
  papar();
 }
 function senarai(list,jenis,tajuk){
@@ -63,6 +63,10 @@ function senarai(list,jenis,tajuk){
  const n=list.filter(x=>cari(x)==="A").length;
  return `<section><h2>${tajuk}</h2><div>${n} daripada ${list.length} mendapat A</div><progress max="${list.length}" value="${n}"></progress>`+list.map(x=>{const v=cari(x);
  return `<div class="li"><span>${x}</span>${guru?`<select data-jenis="${jenis}" data-butir="${x}" aria-label="${x}">`+["","A","Mengulang"].map(o=>`<option value="${o}"${o===v?" selected":""}>${o||"Belum dinilai"}</option>`).join("")+"</select>":`<span class="${v==="A"?"a":v?"u":"mute"}">${v||"Belum dinilai"}</span>`}</div>`}).join("")+"</section>";
+}
+function sejarah(){
+ const L=nilai.filter(n=>!pilih||n.tarikh===pilih).slice(0,pilih?100:30);
+ return `<section><h2>Sejarah hafazan dan solat</h2>`+(L.map(n=>`<div class="li"><span>${n.tarikh.split("-").reverse().join("/")}<br><span class="mute">${esc(n.butir)}</span></span><span class="${n.status==="A"?"a":"u"}">${n.status}</span></div>`).join("")||`<p class="mute">${pilih?"Tiada penilaian pada tarikh ini.":"Belum ada penilaian."}</p>`)+"</section>";
 }
 function papar(){
  const m=murid.find(x=>x.id===id);
@@ -72,14 +76,16 @@ function papar(){
  const t=tahap(m);
  h+=`<div class="row" style="margin-top:12px"><select id="murid" aria-label="Pilih murid">${murid.map(x=>`<option value="${x.id}"${x.id===id?" selected":""}>${esc(x.nama)}</option>`).join("")}</select></div><section><h2>Tahap semasa: ${nama(t)}</h2>`;
  if(guru)h+=`<div class="row"><input id="tk" type="date" value="${today()}" aria-label="Tarikh"><input id="ms" type="number" min="1" max="604" placeholder="Muka surat"><select id="gr" aria-label="Gred">${(t>6?"ABCDE":"ABCD").split("").map(g=>`<option>${g}</option>`).join("")}</select></div>${t<7?`<label><input type="checkbox" id="tm"> Tamat ${nama(t)} (gred A sahaja)</label>`:""}<div class="row"><button class="on" id="simpan">Simpan bacaan</button></div>`;
- h+=rec.slice(0,30).map(r=>`<div class="li"><span>${r.tarikh.split("-").reverse().join("/")}<br><span class="mute">${nama(r.tahap)}, muka surat ${r.muka_surat}</span></span><span class="${r.gred==="A"||r.tahap>6?"a":"u"}">Gred ${r.gred}${r.gred!=="A"&&r.tahap<7?", mengulang":""}</span>${guru?`<button data-padam="${r.id}">Padam</button>`:""}</div>`).join("")||'<p class="mute">Belum ada rekod bacaan.</p>';
- $("isi").innerHTML=h+"</section>"+senarai(SURAH,"hafazan","Hafazan surah")+senarai(SOLAT,"solat","Bacaan solat");
+ h+=`<div class="row"><label for="cari">Cari ikut tarikh</label><input id="cari" type="date" value="${pilih}"><button id="semua">Semua tarikh</button></div>`;
+ h+=(pilih?rec.filter(r=>r.tarikh===pilih):rec.slice(0,30)).map(r=>`<div class="li"><span>${r.tarikh.split("-").reverse().join("/")}<br><span class="mute">${nama(r.tahap)}, muka surat ${r.muka_surat}</span></span><span class="${r.gred==="A"||r.tahap>6?"a":"u"}">Gred ${r.gred}${r.gred!=="A"&&r.tahap<7?", mengulang":""}</span>${guru?`<button data-padam="${r.id}">Padam</button>`:""}</div>`).join("")||`<p class="mute">${pilih?"Tiada rekod pada tarikh ini.":"Belum ada rekod bacaan."}</p>`;
+ $("isi").innerHTML=h+"</section>"+senarai(SURAH,"hafazan","Hafazan surah")+senarai(SOLAT,"solat","Bacaan solat")+sejarah();
 }
 $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  if(b.dataset.padam&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
  ralat("");b.disabled=true;
  try{
-  if(b.id==="masuk"){const{error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("kl").value});if(error)return ralat("Log masuk gagal: "+error.message)}
+  if(b.id==="semua")pilih="";
+  else if(b.id==="masuk"){const{error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("kl").value});if(error)return ralat("Log masuk gagal: "+error.message)}
   else if(b.id==="keluar"){await db.auth.signOut();id=null}
   else if(b.id==="tambah"){const n=$("nb").value.trim();if(!n)return ralat("Isi nama murid.");id=(await q(db.from("murid").insert({nama:n,tahap_mula:+$("tb").value}).select().single())).id}
   else if(b.id==="simpan"){const ms=+$("ms").value;if(!$("tk").value||!Number.isInteger(ms)||ms<1||ms>604)return ralat("Isi tarikh dan muka surat yang sah.");
@@ -90,9 +96,10 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
 };
 $("isi").onchange=async e=>{const s=e.target;
  try{
-  if(s.id==="murid"){id=+s.value;await muat()}
+  if(s.id==="cari"){pilih=s.value;papar()}
+  else if(s.id==="murid"){id=+s.value;await muat()}
   else if(s.dataset.jenis){const k={murid_id:id,jenis:s.dataset.jenis,butir:s.dataset.butir};
-   await q(s.value?db.from("penilaian").upsert({...k,status:s.value,tarikh:today()},{onConflict:"murid_id,jenis,butir"}):db.from("penilaian").delete().match(k));await muat()}
+   await q(s.value?db.from("penilaian").upsert({...k,status:s.value,tarikh:today()},{onConflict:"murid_id,jenis,butir,tarikh"}):db.from("penilaian").delete().match({...k,tarikh:today()}));await muat()}
  }catch(x){}
 };
 muat().catch(()=>{});
