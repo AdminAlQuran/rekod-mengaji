@@ -26,50 +26,76 @@ section{border-top:4px solid #d9ae4a;box-shadow:0 4px 14px #0a54461a}h2{color:va
 </head>
 <body><main>
 <header><div lang="ar" dir="rtl">اِقْرَأْ</div><h1 lang="ms-Arab" dir="rtl">کلس القرءان الريان</h1><p>Rekod bacaan dan hafazan anak</p></header>
-<div class="row"><button id="bg">Akses guru</button><button id="bw">Akses waris / murid</button></div>
-<div class="row"><select id="murid" aria-label="Pilih murid"></select></div>
+<p id="ralat" class="u" role="alert"></p>
 <div id="isi"></div>
-<p class="mute">Prototaip: data contoh disimpan dalam pelayar ini sahaja, dan belum ada log masuk.</p>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
+const db=supabase.createClient("https://mcuuiwnnuowymimzhwuj.supabase.co","sb_publishable_usbaYMqi2AqCaVGqEILUuw_13z3O4Y2");
 const $=id=>document.getElementById(id);
 const SURAH="An-Nas,Al-Falaq,Al-Ikhlas,Al-Masad,An-Nasr,Al-Kafirun,Al-Kawthar,Al-Ma’un,Quraisy,Al-Fil,Al-Humazah,Al-‘Asr,At-Takathur,Al-Qari‘ah,Al-‘Adiyat,Az-Zalzalah,Al-Bayyinah,Al-Qadr,Al-‘Alaq,At-Tin,Asy-Syarh,Ad-Dhuha,Al-Mulk,As-Sajdah,Al-Insan,Yasin,Al-Jumu’ah,Ar-Rum".split(",");
 const SOLAT=["Takbiratul ihram","Al-Fatihah","Tahiyat akhir","Selawat ke atas Nabi","Salam pertama"];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date().toLocaleDateString("en-CA");
-let data=[{nama:"Aisyah (contoh)",mula:3,rec:[{t:today(),tahap:3,ms:12,gred:"B"}],h:{"An-Nas":"A","Al-Falaq":"Mengulang"},s:{"Al-Fatihah":"A"}},{nama:"Hakim (contoh)",mula:7,rec:[{t:today(),tahap:7,ms:45,gred:"A"}],h:{},s:{}}];
-try{const x=JSON.parse(localStorage.getItem("mengaji"));if(x&&x.length)data=x}catch(e){}
-const save=()=>{try{localStorage.setItem("mengaji",JSON.stringify(data))}catch(e){}};
-let guru=true,i=0;
-const tahap=m=>m.rec.reduce((n,r)=>r.tamat&&r.gred==="A"?Math.max(n,r.tahap+1):n,m.mula);
+let guru=false,murid=[],id=null,rec=[],nilai=[];
 const nama=n=>n>6?"Al-Quran":"Iqra "+n;
-const status=r=>r.tahap>6?"Gred "+r.gred:"Gred "+r.gred+(r.gred==="A"?"":", mengulang");
-function senarai(m,list,key,tajuk){
- const n=list.filter(x=>m[key][x]==="A").length;
- return `<section><h2>${tajuk}</h2><div>${n} daripada ${list.length} mendapat A</div><progress max="${list.length}" value="${n}"></progress>`+list.map(x=>{const v=m[key][x]||"";
- return `<div class="li"><span>${x}</span>${guru?`<select data-k="${key}" data-x="${x}" aria-label="${x}">`+["","A","Mengulang"].map(o=>`<option value="${o}"${o===v?" selected":""}>${o||"Belum dinilai"}</option>`).join("")+"</select>":`<span class="${v==="A"?"a":v?"u":"mute"}">${v||"Belum dinilai"}</span>`}</div>`}).join("")+"</section>";
+const tahap=m=>rec.reduce((n,r)=>r.tamat&&r.gred==="A"?Math.max(n,Math.min(r.tahap+1,7)):n,m.tahap_mula);
+const ralat=t=>$("ralat").textContent=t;
+async function q(p){const{data,error}=await p;if(error){ralat("Ralat: "+error.message);throw error}return data}
+function borangMasuk(){
+ $("isi").innerHTML=`<section><h2>Log masuk</h2><div class="row"><input id="em" type="email" placeholder="E-mel" autocomplete="username"></div><div class="row"><input id="kl" type="password" placeholder="Kata laluan" autocomplete="current-password"></div><div class="row"><button class="on" id="masuk">Log masuk</button></div></section>`;
+}
+async function muat(){
+ ralat("");
+ const{data:{session}}=await db.auth.getSession();
+ if(!session)return borangMasuk();
+ const p=await q(db.from("profil").select("peranan").eq("id",session.user.id).maybeSingle());
+ if(!p){await db.auth.signOut();borangMasuk();return ralat("Akaun ini belum diberi peranan.")}
+ guru=p.peranan==="guru";
+ murid=await q(db.from("murid").select("*").order("nama"));
+ if(!murid.some(m=>m.id===id))id=murid[0]?murid[0].id:null;
+ rec=id?await q(db.from("rekod_bacaan").select("*").eq("murid_id",id).order("tarikh",{ascending:false}).order("id",{ascending:false})):[];
+ nilai=id?await q(db.from("penilaian").select("*").eq("murid_id",id)):[];
+ papar();
+}
+function senarai(list,jenis,tajuk){
+ const cari=x=>(nilai.find(n=>n.jenis===jenis&&n.butir===x)||{}).status||"";
+ const n=list.filter(x=>cari(x)==="A").length;
+ return `<section><h2>${tajuk}</h2><div>${n} daripada ${list.length} mendapat A</div><progress max="${list.length}" value="${n}"></progress>`+list.map(x=>{const v=cari(x);
+ return `<div class="li"><span>${x}</span>${guru?`<select data-jenis="${jenis}" data-butir="${x}" aria-label="${x}">`+["","A","Mengulang"].map(o=>`<option value="${o}"${o===v?" selected":""}>${o||"Belum dinilai"}</option>`).join("")+"</select>":`<span class="${v==="A"?"a":v?"u":"mute"}">${v||"Belum dinilai"}</span>`}</div>`}).join("")+"</section>";
 }
 function papar(){
- const m=data[i],t=tahap(m);
- $("bg").className=guru?"on":"";$("bw").className=guru?"":"on";
- $("murid").innerHTML=data.map((x,j)=>`<option value="${j}"${j===i?" selected":""}>${esc(x.nama)}</option>`).join("");
- let h=`<section><h2>Tahap semasa: ${nama(t)}</h2>`;
- if(guru)h+=`<div class="row"><input id="tk" type="date" value="${today()}" aria-label="Tarikh"><input id="ms" type="number" min="1" max="${t>6?604:99}" placeholder="Muka surat"><select id="gr" aria-label="Gred">${(t>6?"ABCDE":"ABCD").split("").map(g=>`<option>${g}</option>`).join("")}</select></div>${t<7?'<label><input type="checkbox" id="tm"> Tamat '+nama(t)+" (gred A sahaja)</label>":""}<div class="row"><button class="on" id="simpan">Simpan bacaan</button></div>`;
- h+=m.rec.map((r,j)=>[r,j]).sort((a,b)=>b[0].t.localeCompare(a[0].t)||b[1]-a[1]).slice(0,30).map(([r,j])=>`<div class="li"><span>${r.t.split("-").reverse().join("/")}<br><span class="mute">${nama(r.tahap)}, muka surat ${r.ms}</span></span><span class="${r.gred==="A"||r.tahap>6?"a":"u"}">${status(r)}</span>${guru?`<button data-del="${j}">Padam</button>`:""}</div>`).join("")||'<p class="mute">Belum ada rekod bacaan.</p>';
- h+="</section>"+senarai(m,SURAH,"h","Hafazan surah")+senarai(m,SOLAT,"s","Bacaan solat");
- if(guru)h+=`<section><h2>Daftar murid baharu</h2><div class="row"><input id="nb" placeholder="Nama murid"><select id="tb" aria-label="Tahap mula">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}">${nama(n)}</option>`).join("")}</select><button id="tambah">Daftar murid</button></div></section>`;
- $("isi").innerHTML=h;
+ const m=murid.find(x=>x.id===id);
+ let h=`<div class="row"><span>Akses ${guru?"guru":"waris"}</span><button id="keluar">Log keluar</button></div>`;
+ if(guru)h+=`<section><h2>Daftar murid</h2><div class="row"><input id="nb" placeholder="Nama murid"><select id="tb" aria-label="Tahap mula">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}">${nama(n)}</option>`).join("")}</select><button id="tambah">Daftar murid</button></div></section>`;
+ if(!m){$("isi").innerHTML=h+`<section>${guru?"Belum ada murid. Daftarkan murid pertama.":"Belum ada anak disambungkan ke akaun ini. Sila hubungi guru."}</section>`;return}
+ const t=tahap(m);
+ h+=`<div class="row" style="margin-top:12px"><select id="murid" aria-label="Pilih murid">${murid.map(x=>`<option value="${x.id}"${x.id===id?" selected":""}>${esc(x.nama)}</option>`).join("")}</select></div><section><h2>Tahap semasa: ${nama(t)}</h2>`;
+ if(guru)h+=`<div class="row"><input id="tk" type="date" value="${today()}" aria-label="Tarikh"><input id="ms" type="number" min="1" max="604" placeholder="Muka surat"><select id="gr" aria-label="Gred">${(t>6?"ABCDE":"ABCD").split("").map(g=>`<option>${g}</option>`).join("")}</select></div>${t<7?`<label><input type="checkbox" id="tm"> Tamat ${nama(t)} (gred A sahaja)</label>`:""}<div class="row"><button class="on" id="simpan">Simpan bacaan</button></div>`;
+ h+=rec.slice(0,30).map(r=>`<div class="li"><span>${r.tarikh.split("-").reverse().join("/")}<br><span class="mute">${nama(r.tahap)}, muka surat ${r.muka_surat}</span></span><span class="${r.gred==="A"||r.tahap>6?"a":"u"}">Gred ${r.gred}${r.gred!=="A"&&r.tahap<7?", mengulang":""}</span>${guru?`<button data-padam="${r.id}">Padam</button>`:""}</div>`).join("")||'<p class="mute">Belum ada rekod bacaan.</p>';
+ $("isi").innerHTML=h+"</section>"+senarai(SURAH,"hafazan","Hafazan surah")+senarai(SOLAT,"solat","Bacaan solat");
 }
-$("bg").onclick=()=>{guru=true;papar()};$("bw").onclick=()=>{guru=false;papar()};
-$("murid").onchange=e=>{i=+e.target.value;papar()};
-$("isi").onchange=e=>{const d=e.target.dataset;if(d.k){data[i][d.k][d.x]=e.target.value;save();papar()}};
-$("isi").onclick=e=>{const b=e.target;if(b.tagName!=="BUTTON")return;const m=data[i];
- if(b.id==="simpan"){const ms=+$("ms").value,t=tahap(m);if(!$("tk").value||!Number.isInteger(ms)||ms<1||ms>(t>6?604:99)){$("ms").value="";$("ms").placeholder="Isi muka surat sah";return}
- m.rec.push({t:$("tk").value,tahap:t,ms,gred:$("gr").value,tamat:!!($("tm")&&$("tm").checked)})}
- else if(b.dataset.del){if(b.textContent==="Padam"){b.textContent="Sahkan padam";return}m.rec.splice(+b.dataset.del,1)}
- else if(b.id==="tambah"){const n=$("nb").value.trim();if(!n)return;i=data.push({nama:n,mula:+$("tb").value,rec:[],h:{},s:{}})-1}
- save();papar()};
-papar();
+$("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
+ if(b.dataset.padam&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
+ ralat("");b.disabled=true;
+ try{
+  if(b.id==="masuk"){const{error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("kl").value});if(error)return ralat("Log masuk gagal: "+error.message)}
+  else if(b.id==="keluar"){await db.auth.signOut();id=null}
+  else if(b.id==="tambah"){const n=$("nb").value.trim();if(!n)return ralat("Isi nama murid.");id=(await q(db.from("murid").insert({nama:n,tahap_mula:+$("tb").value}).select().single())).id}
+  else if(b.id==="simpan"){const ms=+$("ms").value;if(!$("tk").value||!Number.isInteger(ms)||ms<1||ms>604)return ralat("Isi tarikh dan muka surat yang sah.");
+   await q(db.from("rekod_bacaan").insert({murid_id:id,tarikh:$("tk").value,tahap:tahap(murid.find(x=>x.id===id)),muka_surat:ms,gred:$("gr").value,tamat:!!($("tm")&&$("tm").checked&&$("gr").value==="A")}))}
+  else if(b.dataset.padam)await q(db.from("rekod_bacaan").delete().eq("id",b.dataset.padam));
+  await muat();
+ }catch(x){}finally{b.disabled=false}
+};
+$("isi").onchange=async e=>{const s=e.target;
+ try{
+  if(s.id==="murid"){id=+s.value;await muat()}
+  else if(s.dataset.jenis){const k={murid_id:id,jenis:s.dataset.jenis,butir:s.dataset.butir};
+   await q(s.value?db.from("penilaian").upsert({...k,status:s.value,tarikh:today()},{onConflict:"murid_id,jenis,butir"}):db.from("penilaian").delete().match(k));await muat()}
+ }catch(x){}
+};
+muat().catch(()=>{});
 </script>
 </body>
 </html>
