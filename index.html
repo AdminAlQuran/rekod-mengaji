@@ -97,7 +97,7 @@ async function simpanNilai(jenis,butir,ubah){
 }
 function sejarah(){
  const L=nilai.filter(n=>!pilih||n.tarikh===pilih).slice(0,pilih?100:30);
- return `<section><h2>Sejarah hafazan dan solat</h2>`+(L.map(n=>`<div class="li"><span>${n.tarikh.split("-").reverse().join("/")}<br><span class="mute">${esc(n.butir)}${n.ayat?", ayat "+n.ayat:""}</span></span><span class="${n.status==="A"?"a":"u"}">${n.status}</span></div>`).join("")||`<p class="mute">${pilih?"Tiada penilaian pada tarikh ini.":"Belum ada penilaian."}</p>`)+"</section>";
+ return `<section><h2>Sejarah hafazan dan solat</h2>`+(L.map(n=>`<div class="li"><span>${n.tarikh.split("-").reverse().join("/")}<br><span class="mute">${esc(n.butir)}${n.ayat?", ayat "+n.ayat:""}</span></span><span class="${n.status==="A"?"a":"u"}">${n.status}</span>${guru?`<button data-set="${n.id}">↺ Set semula</button>`:""}</div>`).join("")||`<p class="mute">${pilih?"Tiada penilaian pada tarikh ini.":"Belum ada penilaian."}</p>`)+"</section>";
 }
 function papar(){
  const m=murid.find(x=>x.id===id);
@@ -121,6 +121,7 @@ function janaResit(n){
 $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  if(b.dataset.padam&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
  if(b.dataset.padambil&&b.textContent==="Padam bil"){b.textContent="Sahkan padam";return}
+ if(b.dataset.set&&b.textContent!=="Sahkan set semula?"){b.textContent="Sahkan set semula?";return}
  if(b.dataset.resit)return janaResit(b.dataset.resit);
  ralat("");b.disabled=true;
  try{
@@ -135,6 +136,7 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
   else if(b.dataset.bayar)await q(db.from("yuran").update({dibayar:b.dataset.kaedah?today():null,kaedah:b.dataset.kaedah||null}).eq("id",b.dataset.bayar));
   else if(b.dataset.padambil)await q(db.from("yuran").delete().eq("id",b.dataset.padambil));
   else if(b.dataset.ayat){const n=+b.dataset.ayat,x=b.dataset.surah;return await simpanNilai("hafazan",x,{ayat:terkini("hafazan",x).ayat===n?null:n})}
+  else if(b.dataset.set)await q(db.from("penilaian").delete().eq("id",b.dataset.set));
   else if(b.id==="simpanUl"){const t=$("ul").value.trim(),k={murid_id:id,tarikh:hari()};await q(t?db.from("ulasan").upsert({...k,teks:t},{onConflict:"murid_id,tarikh"}):db.from("ulasan").delete().match(k))}
   else if(b.dataset.padam)await q(db.from("rekod_bacaan").delete().eq("id",b.dataset.padam));
   await muat();
