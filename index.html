@@ -76,10 +76,12 @@ function skrinKelas(){
  return `<section><h2>Kehadiran kelas, ${dmy(hari())}</h2><div>${n} daripada ${murid.length} murid ditanda</div><div class="row"><button id="semuaHadir">Tanda baki sebagai Hadir</button></div>`+murid.map(m=>{const k=kelas.find(x=>x.murid_id===m.id);
  return `<div style="border-top:1px solid var(--line);padding-top:6px">${esc(m.nama)}<div class="row">${["Hadir","Tidak Hadir","Lewat"].map(x=>`<button data-kelas="${x}" data-murid="${m.id}" class="${k&&k.status===x?"on":""}">${x}</button>`).join("")}</div></div>`}).join("")+"</section>";
 }
+let mesejBil="";
+function bulanKitaran(){const d=new Date();if(d.getDate()>=25)d.setMonth(d.getMonth()+1,1);return d.toLocaleDateString("en-CA").slice(0,7)}
 function ringkasanYuran(){
  const L=hutang.filter(y=>statusYuran(y)==="Tunggakan"),jum=L.reduce((n,y)=>n+Number(y.jumlah),0);
  const ikut=murid.map(m=>[m,L.filter(y=>y.murid_id===m.id)]).filter(x=>x[1].length);
- return `<section><h2>Ringkasan tunggakan</h2><div class="${jum?"u":"a"}">${ikut.length} murid, RM${jum.toFixed(2)}</div>`+ikut.map(([m,y])=>`<div class="li"><span>${esc(m.nama)}<br><span class="mute">Bulan ${y.map(b=>b.bulan.slice(5,7)+"/"+b.bulan.slice(0,4)).join(", ")}</span></span><span class="u">RM${y.reduce((n,b)=>n+Number(b.jumlah),0).toFixed(2)}</span></div>`).join("")+"</section>";
+ return `<section><h2>Ringkasan tunggakan</h2><div class="${jum?"u":"a"}">${ikut.length} murid, RM${jum.toFixed(2)}</div><div style="margin:10px 0"><b>Jana bil semua murid</b><div class="row"><input id="blnSemua" type="month" value="${bulanKitaran()}" aria-label="Bulan bil"><input id="jmSemua" type="number" min="1" step="0.01" placeholder="Jumlah RM"><button id="bilSemua">Jana bil</button></div><div class="mute" role="status">${mesejBil}</div></div>`+ikut.map(([m,y])=>`<div class="li"><span>${esc(m.nama)}<br><span class="mute">Bulan ${y.map(b=>b.bulan.slice(5,7)+"/"+b.bulan.slice(0,4)).join(", ")}</span></span><span class="u">RM${y.reduce((n,b)=>n+Number(b.jumlah),0).toFixed(2)}</span></div>`).join("")+"</section>";
 }
 function ringkasanBulan(){
  const b=hari().slice(0,7),ikut=x=>hadir.filter(h=>h.tarikh.startsWith(b)&&h.status===x).length;
@@ -178,6 +180,10 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
   else if(b.dataset.set)await q(db.from("penilaian").delete().eq("id",b.dataset.set));
   else if(b.dataset.kelas)await q(db.from("kehadiran").upsert({murid_id:+b.dataset.murid,tarikh:hari(),status:b.dataset.kelas},{onConflict:"murid_id,tarikh"}));
   else if(b.id==="semuaHadir"){const baki=murid.filter(m=>!kelas.some(k=>k.murid_id===m.id)).map(m=>({murid_id:m.id,tarikh:hari(),status:"Hadir"}));if(baki.length)await q(db.from("kehadiran").upsert(baki,{onConflict:"murid_id,tarikh",ignoreDuplicates:true}))}
+  else if(b.id==="bilSemua"){const bl=$("blnSemua").value,j=+$("jmSemua").value;if(!bl||!(j>0))return ralat("Pilih bulan dan isi jumlah yuran.");
+   const ada=new Set((await q(db.from("yuran").select("murid_id").eq("bulan",bl+"-01"))).map(x=>x.murid_id)),baru=murid.filter(m=>!ada.has(m.id));
+   if(baru.length)await q(db.from("yuran").insert(baru.map(m=>({murid_id:m.id,bulan:bl+"-01",jumlah:j}))));
+   mesejBil=`${baru.length} bil dijana untuk ${bl.slice(5)}/${bl.slice(0,4)}`+(murid.length-baru.length?`, ${murid.length-baru.length} murid sudah ada bil (tidak diubah).`:".")}
   else if(b.id==="simpanUl"){const t=$("ul").value.trim(),k={murid_id:id,tarikh:hari()};await q(t?db.from("ulasan").upsert({...k,teks:t},{onConflict:"murid_id,tarikh"}):db.from("ulasan").delete().match(k))}
   else if(b.dataset.padam)await q(db.from("rekod_bacaan").delete().eq("id",b.dataset.padam));
   await muat();
