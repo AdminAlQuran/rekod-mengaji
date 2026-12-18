@@ -89,10 +89,17 @@ function bahagianUmum(){
  return `<section><h2>Pengumuman</h2>`+(guru?`<div class="row"><input id="umTajuk" placeholder="Tajuk" maxlength="100"></div><textarea id="umIsi" rows="3" style="width:100%" maxlength="1000" placeholder="Isi pengumuman"></textarea><div class="row"><button class="on" id="hantarUm">Siarkan</button></div>`:"")+(umum.map(u=>`<div class="li"><span><b>${esc(u.tajuk)}</b><br><span class="mute">${dmy(u.dicipta.slice(0,10))}</span><br>${esc(u.isi).replace(/\n/g,"<br>")}</span>${guru?`<button data-padamum="${u.id}">Padam</button>`:""}</div>`).join("")||'<p class="mute">Tiada pengumuman.</p>')+"</section>";
 }
 function bulanKitaran(){const d=new Date();if(d.getDate()>=25)d.setMonth(d.getMonth()+1,1);return d.toLocaleDateString("en-CA").slice(0,7)}
+function hantarWA(mid){
+ const m=murid.find(x=>x.id===+mid),L=hutang.filter(y=>y.murid_id===m.id&&statusYuran(y)==="Tunggakan");
+ if(!L.length)return ralat("Murid ini tiada tunggakan.");
+ const jum=L.reduce((n,y)=>n+Number(y.jumlah),0).toFixed(2),bln=L.map(y=>y.bulan.slice(5,7)+"/"+y.bulan.slice(0,4)).join(", ");
+ const teks=`Assalamualaikum. Peringatan daripada Kelas Al-Quran Ar-Rayyan: yuran bagi ${m.nama} untuk bulan ${bln} masih belum dijelaskan. Jumlah tunggakan: RM${jum}. Mohon jelaskan secepat mungkin. Jika sudah membayar, harap abaikan mesej ini. Terima kasih.`;
+ window.open(`https://wa.me/${m.tel_waris||""}?text=${encodeURIComponent(teks)}`,"_blank","noopener");
+}
 function ringkasanYuran(){
  const L=hutang.filter(y=>statusYuran(y)==="Tunggakan"),jum=L.reduce((n,y)=>n+Number(y.jumlah),0);
  const ikut=murid.map(m=>[m,L.filter(y=>y.murid_id===m.id)]).filter(x=>x[1].length);
- return `<section><h2>Ringkasan tunggakan</h2><div class="${jum?"u":"a"}">${ikut.length} murid, RM${jum.toFixed(2)}</div><div style="margin:10px 0"><b>Jana bil semua murid</b><div class="row"><input id="blnSemua" type="month" value="${bulanKitaran()}" aria-label="Bulan bil"><input id="jmSemua" type="number" min="1" step="0.01" placeholder="Jumlah RM"><button id="bilSemua">Jana bil</button></div><div class="mute" role="status">${mesejBil}</div></div>`+ikut.map(([m,y])=>`<div class="li"><span>${esc(m.nama)}<br><span class="mute">Bulan ${y.map(b=>b.bulan.slice(5,7)+"/"+b.bulan.slice(0,4)).join(", ")}</span></span><span class="u">RM${y.reduce((n,b)=>n+Number(b.jumlah),0).toFixed(2)}</span></div>`).join("")+"</section>";
+ return `<section><h2>Ringkasan tunggakan</h2><div class="${jum?"u":"a"}">${ikut.length} murid, RM${jum.toFixed(2)}</div><div style="margin:10px 0"><b>Jana bil semua murid</b><div class="row"><input id="blnSemua" type="month" value="${bulanKitaran()}" aria-label="Bulan bil"><input id="jmSemua" type="number" min="1" step="0.01" placeholder="Jumlah RM"><button id="bilSemua">Jana bil</button></div><div class="mute" role="status">${mesejBil}</div></div>`+ikut.map(([m,y])=>`<div class="li"><span>${esc(m.nama)}<br><span class="mute">Bulan ${y.map(b=>b.bulan.slice(5,7)+"/"+b.bulan.slice(0,4)).join(", ")}</span></span><span class="u">RM${y.reduce((n,b)=>n+Number(b.jumlah),0).toFixed(2)}</span><button data-wa="${m.id}">WhatsApp${m.tel_waris?"":" (pilih kenalan)"}</button></div>`).join("")+"</section>";
 }
 function ringkasanBulan(){
  const b=hari().slice(0,7),ikut=x=>hadir.filter(h=>h.tarikh.startsWith(b)&&h.status===x).length;
@@ -101,7 +108,7 @@ function ringkasanBulan(){
  const baris=[["Kehadiran",`Hadir ${ikut("Hadir")}, lewat ${ikut("Lewat")}, tidak hadir ${ikut("Tidak Hadir")}`],["Muka surat terkini",a?`${nama(a.tahap)}, ${esc(a.muka_surat)} (${dmy(a.tarikh)})`:"Belum ada"],["Hafazan gred A",`${hf} daripada ${SURAH.length} surah (keseluruhan)`],["Yuran bulan ini",bil?statusYuran(bil):"Tiada bil"],["Jumlah tunggakan","RM"+tg.toFixed(2)]];
  return `<section><h2>Ringkasan bulan ${b.slice(5)}/${b.slice(0,4)}</h2>${baris.map(x=>`<div class="li"><span class="mute">${x[0]}</span><span>${x[1]}</span></div>`).join("")}</section>`;
 }
-const urus=m=>`<section><details><summary>Urus murid: edit atau padam</summary><div class="row"><input id="namaBaru" value="${esc(m.nama)}" aria-label="Nama murid" maxlength="120"></div><div class="row"><select id="tahapBaru" aria-label="Tahap mula">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===m.tahap_mula?" selected":""}>Mula: ${nama(n)}</option>`).join("")}</select><button id="simpanMurid">Simpan perubahan</button></div><p class="mute">Tahap semasa murid dikira daripada tahap mula dan rekod Iqra yang ditandakan tamat.</p><hr><p class="u">Padam murid akan memadam semua rekod bacaan, hafazan, kehadiran, yuran dan ulasannya. Tindakan ini tidak boleh dikembalikan.</p><div class="row"><input id="sahPadam" placeholder="Taip PADAM untuk sahkan" autocomplete="off"><button id="padamMurid">Padam murid</button></div></details></section>`;
+const urus=m=>`<section><details><summary>Urus murid: edit atau padam</summary><div class="row"><input id="namaBaru" value="${esc(m.nama)}" aria-label="Nama murid" maxlength="120"></div><div class="row"><input id="telBaru" type="tel" inputmode="tel" value="${m.tel_waris?"0"+m.tel_waris.slice(2):""}" placeholder="No. telefon waris, cth 0123456789" aria-label="Telefon waris"></div><div class="row"><select id="tahapBaru" aria-label="Tahap mula">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===m.tahap_mula?" selected":""}>Mula: ${nama(n)}</option>`).join("")}</select><button id="simpanMurid">Simpan perubahan</button></div><p class="mute">Tahap semasa murid dikira daripada tahap mula dan rekod Iqra yang ditandakan tamat.</p><hr><p class="u">Padam murid akan memadam semua rekod bacaan, hafazan, kehadiran, yuran dan ulasannya. Tindakan ini tidak boleh dikembalikan.</p><div class="row"><input id="sahPadam" placeholder="Taip PADAM untuk sahkan" autocomplete="off"><button id="padamMurid">Padam murid</button></div></details></section>`;
 const borangKl=()=>`<section><details><summary>Tukar kata laluan</summary><div class="row"><input id="kl1" type="password" placeholder="Kata laluan baharu" autocomplete="new-password"></div><div class="row"><input id="kl2" type="password" placeholder="Taip sekali lagi" autocomplete="new-password"></div><div class="row"><button id="tukarKl">Simpan kata laluan</button></div><p id="klMesej" role="status"></p></details></section>`;
 const tapis=L=>pilih?L.filter(x=>x.tarikh===pilih):L.slice(0,30);
 const statusYuran=y=>y.dibayar?"Bayar":today()>y.bulan.slice(0,8)+"09"?"Tunggakan":"Belum Bayar";
@@ -188,6 +195,7 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  if(b.dataset.padambil&&b.textContent==="Padam bil"){b.textContent="Sahkan padam";return}
  if(b.dataset.set&&b.textContent!=="Sahkan set semula?"){b.textContent="Sahkan set semula?";return}
  if(b.dataset.lipat){const k=b.dataset.lipat;dibuka.has(k)?dibuka.delete(k):dibuka.add(k);return papar()}
+ if(b.dataset.wa)return hantarWA(b.dataset.wa);
  if(b.dataset.resit)return janaResit(b.dataset.resit);
  if(b.id==="tukarKl"){const a=$("kl1").value,m=$("klMesej");
   if(a.length<8)return m.textContent="Sekurang-kurangnya 8 aksara.";
@@ -214,7 +222,7 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
    const ada=new Set((await q(db.from("yuran").select("murid_id").eq("bulan",bl+"-01"))).map(x=>x.murid_id)),baru=murid.filter(m=>!ada.has(m.id));
    if(baru.length)await q(db.from("yuran").insert(baru.map(m=>({murid_id:m.id,bulan:bl+"-01",jumlah:j}))));
    mesejBil=`${baru.length} bil dijana untuk ${bl.slice(5)}/${bl.slice(0,4)}`+(murid.length-baru.length?`, ${murid.length-baru.length} murid sudah ada bil (tidak diubah).`:".")}
-  else if(b.id==="simpanMurid"){const n=$("namaBaru").value.trim();if(!n)return ralat("Nama murid tidak boleh kosong.");await q(db.from("murid").update({nama:n,tahap_mula:+$("tahapBaru").value}).eq("id",id))}
+  else if(b.id==="simpanMurid"){const n=$("namaBaru").value.trim();if(!n)return ralat("Nama murid tidak boleh kosong.");let t=$("telBaru").value.replace(/\D/g,"");if(t){if(t.startsWith("0"))t="6"+t;if(!/^60\d{8,11}$/.test(t))return ralat("Nombor telefon tidak sah.")}await q(db.from("murid").update({nama:n,tahap_mula:+$("tahapBaru").value,tel_waris:t||null}).eq("id",id))}
   else if(b.id==="padamMurid"){if($("sahPadam").value.trim().toUpperCase()!=="PADAM")return ralat("Taip PADAM pada kotak pengesahan dahulu.");await q(db.from("murid").delete().eq("id",id));id=null}
   else if(b.id==="hantarUm"){const t=$("umTajuk").value.trim(),i=$("umIsi").value.trim();if(!t||!i)return ralat("Isi tajuk dan isi pengumuman.");await q(db.from("pengumuman").insert({tajuk:t,isi:i}))}
   else if(b.dataset.padamum)await q(db.from("pengumuman").delete().eq("id",b.dataset.padamum));
