@@ -35,14 +35,25 @@ details{flex-basis:100%}summary{cursor:pointer;padding:8px 0;color:var(--main)}.
 #resit{position:fixed;inset:0;overflow:auto;background:#fff;color:#111;padding:24px;z-index:9}
 #resit div{max-width:420px;margin:auto}#resit td{padding:4px 12px 4px 0;vertical-align:top}#resit button{background:#0a5446;color:#fff;margin:12px 8px 0 0}
 @media print{main,#resit button{display:none}#resit{position:static}}
+header{position:relative}
+#menu{position:absolute;top:14px;right:14px;min-width:46px;min-height:46px;background:#ffffff26;color:#fff;border:0;font-size:24px;display:none;padding:0}
+header.kecil{padding:12px 64px 8px;border-radius:0 0 20px 20px;margin-bottom:8px}header.kecil div,header.kecil p{display:none}header.kecil h1{font-size:22px;line-height:1.7}
+main{padding-bottom:104px}
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:none;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+#nav .in{max-width:620px;margin:auto;display:flex}
+#nav button{flex:1;border:0;background:none;border-radius:0;padding:6px 2px;font-size:12px;color:var(--mute);min-height:58px;line-height:1.3}
+#nav button span{display:block;font-size:21px}
+#nav button.on{background:none;color:var(--main);font-weight:800;border:0}
+@media print{#nav,#menu{display:none!important}}
 </style>
 </head>
 <body><main>
-<header><div lang="ar" dir="rtl">اِقْرَأْ</div><h1 lang="ms-Arab" dir="rtl">کلس القرءان الريان</h1><p>Rekod bacaan dan hafazan anak</p></header>
+<header><div lang="ar" dir="rtl">اِقْرَأْ</div><h1 lang="ms-Arab" dir="rtl">کلس القرءان الريان</h1><p>Rekod bacaan dan hafazan anak</p><button id="menu" aria-label="Menu">☰</button></header>
 <section id="info"><h2 id="jam"></h2><div id="masihi"></div><div id="hijri"></div><div id="kira" class="a"></div><h2 style="margin-top:10px">Waktu solat, Kuala Muda</h2><div id="solat" class="waktu">Memuatkan…</div><div id="seterusnya" class="mute" style="margin-top:8px;text-align:center"></div></section>
 <p id="ralat" class="u" role="alert"></p>
 <div id="isi"></div>
 </main>
+<nav id="nav" aria-label="Menu utama"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 const db=supabase.createClient("https://mcuuiwnnuowymimzhwuj.supabase.co","sb_publishable_usbaYMqi2AqCaVGqEILUuw_13z3O4Y2");
@@ -51,6 +62,8 @@ const SURAH="An-Nas,Al-Falaq,Al-Ikhlas,Al-Masad,An-Nasr,Al-Kafirun,Al-Kawthar,Al
 const SOLAT=["Takbiratul ihram","Al-Fatihah","Tahiyat akhir","Selawat ke atas Nabi","Salam pertama"];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date().toLocaleDateString("en-CA");
+let tab="utama",emel="";
+try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t}catch(e){}
 let guru=false,murid=[],id=null,rec=[],nilai=[],pilih="",hadir=[],yuran=[],ulasan=[];
 const dmy=t=>t.split("-").reverse().join("/");
 const hari=()=>pilih||today();
@@ -58,15 +71,25 @@ const nama=n=>n>6?"Al-Quran":"Iqra "+n;
 const tahap=m=>rec.reduce((n,r)=>r.tamat&&r.gred==="A"?Math.max(n,Math.min(r.tahap+1,7)):n,m.tahap_mula);
 const ralat=t=>$("ralat").textContent=t;
 async function q(p){const{data,error}=await p;if(error){ralat("Ralat: "+error.message);throw error}return data}
+function tataLog(masuk){
+ $("menu").style.display=masuk?"block":"none";
+ if(!masuk){$("nav").style.display="none";document.querySelector("header").className="";$("info").style.display=""}
+}
+function navBawah(){
+ const T=[["utama","🏠","Utama"],...(guru?[["hadir","✅","Hadir"]]:[]),["bacaan","📖","Bacaan"],["hafazan","⭐","Hafazan"],["yuran","💳","Yuran"]];
+ $("nav").innerHTML=`<div class="in">`+T.map(([k,i,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}"><span>${i}</span>${n}</button>`).join("")+"</div>";
+ $("nav").style.display="block";
+}
 function borangMasuk(){
  $("isi").innerHTML=`<section><h2>Log masuk</h2><div class="row"><input id="em" type="email" placeholder="E-mel" autocomplete="username"></div><div class="row"><input id="kl" type="password" placeholder="Kata laluan" autocomplete="current-password"></div><div class="row"><button class="on" id="masuk">Log masuk</button></div></section>`;
 }
 async function muat(){
  ralat("");
  const{data:{session}}=await db.auth.getSession();
- if(!session)return borangMasuk();
+ if(!session){tataLog(false);return borangMasuk()}
+ emel=session.user.email;
  const p=await q(db.from("profil").select("peranan").eq("id",session.user.id).maybeSingle());
- if(!p){await db.auth.signOut();borangMasuk();return ralat("Akaun ini belum diberi peranan.")}
+ if(!p){await db.auth.signOut();tataLog(false);borangMasuk();return ralat("Akaun ini belum diberi peranan.")}
  guru=p.peranan==="guru";
  murid=await q(db.from("murid").select("*").order("nama"));
  if(!murid.some(m=>m.id===id))id=murid[0]?murid[0].id:null;
@@ -152,16 +175,32 @@ function lipat(){
   const b=document.createElement("button");b.dataset.lipat=k;b.textContent=o?"▲ Tutup":`▼ Lihat semua (${L.length})`;b.style.width="100%";sec.appendChild(b);
  });
 }
-function papar(){
- const m=murid.find(x=>x.id===id);
- let h=`<div class="row"><span>Akses ${guru?"guru":"waris"}</span><button id="keluar">Log keluar</button></div>`;
- if(guru)h+=`<section><h2>Daftar murid</h2><div class="row"><input id="nb" placeholder="Nama murid"><select id="tb" aria-label="Tahap mula">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}">${nama(n)}</option>`).join("")}</select><button id="tambah">Daftar murid</button></div></section>`;
- if(!m){$("isi").innerHTML=h+bahagianUmum()+`<section>${guru?"Belum ada murid. Daftarkan murid pertama.":"Belum ada anak disambungkan ke akaun ini. Sila hubungi guru."}</section>`;return}
- const t=tahap(m);
- h+=`<div class="row" style="margin-top:12px"><select id="murid" aria-label="Pilih murid">${murid.map(x=>`<option value="${x.id}"${x.id===id?" selected":""}>${esc(x.nama)}</option>`).join("")}</select></div><div class="row"><label for="cari">Pilih tarikh</label><input id="cari" type="date" value="${pilih}"><button id="semua">Semua tarikh</button></div>${bahagianUmum()}${guru?skrinKelas()+ringkasanYuran():ringkasanBulan()}${laporanBorang()}${kehadiran()}${bahagianYuran()}<section><h2>Tahap semasa: ${nama(t)}</h2>`;
+const pilihan=(tarikh=true)=>`<div class="row"><select id="murid" aria-label="Pilih murid">${murid.map(x=>`<option value="${x.id}"${x.id===id?" selected":""}>${esc(x.nama)}</option>`).join("")}</select></div>`+(tarikh?`<div class="row"><label for="cari">Pilih tarikh</label><input id="cari" type="date" value="${pilih}"><button id="semua">Semua tarikh</button></div>`:"");
+const daftarBorang=()=>`<section><h2>Daftar murid</h2><div class="row"><input id="nb" placeholder="Nama murid"><select id="tb" aria-label="Tahap mula">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}">${nama(n)}</option>`).join("")}</select><button id="tambah">Daftar murid</button></div></section>`;
+function bacaanSection(t){
+ let h=`<section><h2>Tahap semasa: ${nama(t)}</h2>`;
  if(guru)h+=`<div class="row"><input id="tk" type="date" value="${hari()}" aria-label="Tarikh"><input id="ms" maxlength="9" placeholder="Muka surat (cth 45-46)"><select id="gr" aria-label="Gred">${(t>6?"ABCDE":"ABCD").split("").map(g=>`<option>${g}</option>`).join("")}</select></div>${t<7?`<label><input type="checkbox" id="tm"> Tamat ${nama(t)} (gred A sahaja)</label>`:""}<div class="row"><button class="on" id="simpan">Simpan bacaan</button></div>`;
- h+=(pilih?rec.filter(r=>r.tarikh===pilih):rec.slice(0,30)).map(r=>`<div class="li"><span>${r.tarikh.split("-").reverse().join("/")}<br><span class="mute">${nama(r.tahap)}, muka surat ${esc(r.muka_surat)}</span></span><span class="${r.gred==="A"||r.tahap>6?"a":"u"}">Gred ${r.gred}${r.gred!=="A"&&r.tahap<7?", mengulang":""}</span>${guru?`<button data-padam="${r.id}">Padam</button>`:""}</div>`).join("")||`<p class="mute">${pilih?"Tiada rekod pada tarikh ini.":"Belum ada rekod bacaan."}</p>`;
- $("isi").innerHTML=h+"</section>"+senarai(SURAH,"hafazan","Hafazan surah")+senarai(SOLAT,"solat","Bacaan solat")+sejarah()+bahagianUlasan()+borangKl()+(guru?urus(m):"");
+ return h+(pilih?rec.filter(r=>r.tarikh===pilih):rec.slice(0,30)).map(r=>`<div class="li"><span>${dmy(r.tarikh)}<br><span class="mute">${nama(r.tahap)}, muka surat ${esc(r.muka_surat)}</span></span><span class="${r.gred==="A"||r.tahap>6?"a":"u"}">Gred ${r.gred}${r.gred!=="A"&&r.tahap<7?", mengulang":""}</span>${guru?`<button data-padam="${r.id}">Padam</button>`:""}</div>`).join("")||`<p class="mute">${pilih?"Tiada rekod pada tarikh ini.":"Belum ada rekod bacaan."}</p>`
+ +"</section>";
+}
+const gelapOn=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+const kadProfil=()=>`<section><h2>${guru?"Guru":"Waris"}</h2><div>${esc(emel)}</div><div class="mute">Kelas Al-Quran Ar-Rayyan</div></section>`;
+const tetapan=()=>`<section><label class="li" style="border:0"><span>Mod gelap</span><input type="checkbox" id="gelap" ${gelapOn()?"checked":""} style="flex:none;width:28px;min-height:28px"></label></section>`;
+const privasi=()=>`<section><details><summary>Dasar privasi</summary><p>Maklumat murid (nama, bacaan, hafazan, kehadiran dan yuran) hanya boleh dilihat oleh guru dan waris murid berkenaan. Jangan kongsi kata laluan anda. Hubungi guru untuk membetulkan atau memadam maklumat.</p></details></section>`;
+function papar(){
+ const m=murid.find(x=>x.id===id),t=m?tahap(m):0;
+ tataLog(true);navBawah();
+ document.querySelector("header").className=tab==="utama"?"":"kecil";
+ $("info").style.display=tab==="utama"?"":"none";
+ const tanpa=`<section>${guru?"Belum ada murid. Daftarkan murid pertama di tab Utama.":"Belum ada anak disambungkan ke akaun ini. Sila hubungi guru."}</section>`;
+ let h="";
+ if(tab==="utama")h=(guru?daftarBorang()+bahagianUmum():bahagianUmum()+(m?pilihan(false)+ringkasanBulan()+kehadiran():tanpa));
+ else if(tab==="hadir"&&guru)h=(m?pilihan():"")+skrinKelas()+(m?kehadiran():"");
+ else if(tab==="bacaan")h=m?pilihan()+bacaanSection(t)+bahagianUlasan():tanpa;
+ else if(tab==="hafazan")h=m?pilihan()+senarai(SURAH,"hafazan","Hafazan surah")+senarai(SOLAT,"solat","Bacaan solat")+sejarah():tanpa;
+ else if(tab==="yuran")h=(guru?ringkasanYuran():"")+(m?pilihan(false)+bahagianYuran():(guru?"":tanpa));
+ else if(tab==="lagi")h=kadProfil()+tetapan()+(m?`<p class="mute">Murid dipilih untuk laporan dan urus murid:</p>`+pilihan(false)+laporanBorang():"")+borangKl()+(guru&&m?urus(m):"")+privasi()+`<div class="row"><button id="keluar">Log keluar</button></div>`;
+ $("isi").innerHTML=h;
  lipat();
 }
 const laporanBorang=()=>`<section><h2>Laporan bulanan</h2><div class="row"><input id="laporanBln" type="month" value="${hari().slice(0,7)}" aria-label="Bulan laporan"><button id="cetakLaporan">Jana laporan</button></div></section>`;
@@ -206,7 +245,7 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  try{
   if(b.id==="semua")pilih="";
   else if(b.id==="masuk"){const{error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("kl").value});if(error)return ralat("Log masuk gagal: "+error.message)}
-  else if(b.id==="keluar"){await db.auth.signOut();id=null}
+  else if(b.id==="keluar"){await db.auth.signOut();id=null;tab="utama"}
   else if(b.id==="tambah"){const n=$("nb").value.trim();if(!n)return ralat("Isi nama murid.");id=(await q(db.from("murid").insert({nama:n,tahap_mula:+$("tb").value}).select().single())).id}
   else if(b.id==="simpan"){const ms=$("ms").value.trim();if(!$("tk").value||!/^\d{1,3}(\s*[-,]\s*\d{1,3})?$/.test(ms))return ralat("Isi tarikh dan muka surat yang sah.");
    await q(db.from("rekod_bacaan").insert({murid_id:id,tarikh:$("tk").value,tahap:tahap(murid.find(x=>x.id===id)),muka_surat:ms,gred:$("gr").value,tamat:!!($("tm")&&$("tm").checked&&$("gr").value==="A")}))}
@@ -234,11 +273,14 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
 };
 $("isi").onchange=async e=>{const s=e.target;
  try{
+  if(s.id==="gelap"){const v=s.checked?"dark":"light";document.documentElement.dataset.theme=v;try{localStorage.setItem("tema",v)}catch(e){}return}
   if(s.id==="cari"){pilih=s.value;await muat()}
   else if(s.id==="murid"){id=+s.value;await muat()}
   else if(s.dataset.jenis)await simpanNilai(s.dataset.jenis,s.dataset.butir,{status:s.value});
  }catch(x){}
 };
+$("nav").onclick=e=>{const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;papar();window.scrollTo(0,0)};
+$("menu").onclick=()=>{tab="lagi";papar();window.scrollTo(0,0)};
 muat().catch(()=>{});
 
 const BULAN_H="Muharam,Safar,Rabiulawal,Rabiulakhir,Jamadilawal,Jamadilakhir,Rejab,Syaaban,Ramadan,Syawal,Zulkaedah,Zulhijah".split(",");
