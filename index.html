@@ -46,6 +46,12 @@ main{padding-bottom:104px}
 #nav button span{display:block;font-size:21px}
 #nav button.on{background:none;color:var(--main);font-weight:800;border:0}
 @media print{#nav,#menu{display:none!important}}
+.kal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.kal div{padding:6px 0;border-radius:8px;min-height:38px;font-size:13px;line-height:1.2}
+.kal .hd{color:var(--mute);font-weight:600;min-height:0}
+.kal .kC{background:#5b7fa6;color:#fff}.kal .kH{background:#2e8b63;color:#fff}.kal .kL{background:#e6b422;color:#222}.kal .kT{background:#d64545;color:#fff}.kal .kini{outline:2px solid var(--main);outline-offset:1px}
+.kal small{display:block;font-size:10px;opacity:.9}
+.tanda{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:8px}.tanda i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 </style>
 </head>
 <body><main>
@@ -97,15 +103,20 @@ async function muat(){
  rec=id?await q(db.from("rekod_bacaan").select("*").eq("murid_id",id).order("tarikh",{ascending:false}).order("id",{ascending:false})):[];
  nilai=id?await q(db.from("penilaian").select("*").eq("murid_id",id).order("tarikh",{ascending:false})):[];
 umum=await q(db.from("pengumuman").select("*").order("dicipta",{ascending:false}).limit(20));
+ cuti=await q(db.from("cuti_kelas").select("*").order("tarikh",{ascending:false}));
  const ambil=(t,k)=>id?q(db.from(t).select("*").eq("murid_id",id).order(k,{ascending:false})):[];
  [hadir,yuran,ulasan]=await Promise.all([ambil("kehadiran","tarikh"),ambil("yuran","bulan"),ambil("ulasan","tarikh")]);
  if(guru)[kelas,hutang]=await Promise.all([q(db.from("kehadiran").select("*").eq("tarikh",hari())),q(db.from("yuran").select("*").is("dibayar",null).order("bulan"))]);
  papar();
 }
-let kelas=[],hutang=[],umum=[];
+let kelas=[],hutang=[],umum=[],cuti=[];
+function blokCuti(){
+ const c=cuti.find(x=>x.tarikh===hari());
+ return `<div style="margin:8px 0">`+(c?`<div class="u">Tarikh ini ditandakan ${esc(c.sebab)}${c.catatan?": "+esc(c.catatan):""}. Jika ada kelas ganti, teruskan tanda kehadiran atau batalkan cuti.</div>`:`<div class="row"><select id="sebabCuti" aria-label="Jenis cuti"><option>Cuti peristiwa</option><option>Cuti kelas</option></select><input id="catCuti" placeholder="Catatan (jika ada)" maxlength="100"></div>`)+`<div class="row"><button id="tandaCuti">${c?"Batalkan cuti":"Tandakan cuti"}</button></div></div>`;
+}
 function skrinKelas(){
  const n=kelas.length;
- return `<section><h2>Kehadiran kelas, ${dmy(hari())}</h2><div>${n} daripada ${murid.length} murid ditanda</div><div class="row"><button id="semuaHadir">Tanda baki sebagai Hadir</button></div>`+murid.map(m=>{const k=kelas.find(x=>x.murid_id===m.id);
+ return `<section><h2>Kehadiran kelas, ${dmy(hari())}</h2><div>${n} daripada ${murid.length} murid ditanda</div>${blokCuti()}<div class="row"><button id="semuaHadir">Tanda baki sebagai Hadir</button></div>`+murid.map(m=>{const k=kelas.find(x=>x.murid_id===m.id);
  return `<div style="border-top:1px solid var(--line);padding-top:6px">${esc(m.nama)}<div class="row">${["Hadir","Tidak Hadir","Lewat"].map(x=>`<button data-kelas="${x}" data-murid="${m.id}" class="${k&&k.status===x?"on":""}">${x}</button>`).join("")}</div></div>`}).join("")+"</section>";
 }
 let mesejBil="";
@@ -134,6 +145,19 @@ function ringkasanBulan(){
 }
 const urus=m=>`<section><details><summary>Urus murid: edit atau padam</summary><div class="row"><input id="namaBaru" value="${esc(m.nama)}" aria-label="Nama murid" maxlength="120"></div><div class="row"><input id="telBaru" type="tel" inputmode="tel" value="${m.tel_waris?"0"+m.tel_waris.slice(2):""}" placeholder="No. telefon waris, cth 0123456789" aria-label="Telefon waris"></div><div class="row"><select id="tahapBaru" aria-label="Tahap mula">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===m.tahap_mula?" selected":""}>Mula: ${nama(n)}</option>`).join("")}</select><button id="simpanMurid">Simpan perubahan</button></div><p class="mute">Tahap semasa murid dikira daripada tahap mula dan rekod Iqra yang ditandakan tamat.</p><hr><p class="u">Padam murid akan memadam semua rekod bacaan, hafazan, kehadiran, yuran dan ulasannya. Tindakan ini tidak boleh dikembalikan.</p><div class="row"><input id="sahPadam" placeholder="Taip PADAM untuk sahkan" autocomplete="off"><button id="padamMurid">Padam murid</button></div></details></section>`;
 const borangKl=()=>`<section><details><summary>Tukar kata laluan</summary><div class="row"><input id="kl1" type="password" placeholder="Kata laluan baharu" autocomplete="new-password"></div><div class="row"><input id="kl2" type="password" placeholder="Taip sekali lagi" autocomplete="new-password"></div><div class="row"><button id="tukarKl">Simpan kata laluan</button></div><p id="klMesej" role="status"></p></details></section>`;
+let kalBln="";
+const NAMA_BLN="Januari,Februari,Mac,April,Mei,Jun,Julai,Ogos,September,Oktober,November,Disember".split(",");
+function kalendar(){
+ if(!kalBln)kalBln=today().slice(0,7);
+ const[y,mm]=kalBln.split("-").map(Number),mula=new Date(y,mm-1,1).getDay(),hb=new Date(y,mm,0).getDate(),tk={};
+ hadir.filter(h=>h.tarikh.startsWith(kalBln)).forEach(h=>tk[h.tarikh]=h.status);
+ const cb=cuti.filter(c=>c.tarikh.startsWith(kalBln)).sort((a,b)=>a.tarikh.localeCompare(b.tarikh));
+ const K={Hadir:["kH","H"],Lewat:["kL","L"],"Tidak Hadir":["kT","T"]},kira=x=>Object.values(tk).filter(v=>v===x).length;
+ let sel=["Ahd","Isn","Sel","Rab","Kha","Jum","Sab"].map(x=>`<div class="hd">${x}</div>`).join("")+"<div></div>".repeat(mula);
+ for(let d=1;d<=hb;d++){const t=`${kalBln}-${String(d).padStart(2,"0")}`,k=K[tk[t]]||(cb.some(c=>c.tarikh===t)?["kC","C"]:null);
+  sel+=`<div class="${k?k[0]:""}${t===today()?" kini":""}">${d}${k?`<small>${k[1]}</small>`:""}</div>`}
+ return `<section><h2>Kalendar kehadiran</h2><div class="row" style="flex-wrap:nowrap"><button data-kal="-1" aria-label="Bulan sebelum" style="flex:0 0 48px">‹</button><b style="flex:1;text-align:center">${NAMA_BLN[mm-1]} ${y}</b><button data-kal="1" aria-label="Bulan seterusnya" style="flex:0 0 48px">›</button></div><div class="kal">${sel}</div><div class="tanda"><span><i style="background:#2e8b63"></i>Hadir ${kira("Hadir")}</span><span><i style="background:#e6b422"></i>Lewat ${kira("Lewat")}</span><span><i style="background:#d64545"></i>Tidak hadir ${kira("Tidak Hadir")}</span><span><i style="background:#5b7fa6"></i>Cuti ${cb.length}</span></div>${cb.length?`<div class="mute" style="margin-top:8px">${cb.map(c=>`${dmy(c.tarikh)}: ${esc(c.sebab)}${c.catatan?" ("+esc(c.catatan)+")":""}`).join("<br>")}${cb.some(c=>tk[c.tarikh])?"<br>Kelas ganti pada hari cuti dipaparkan mengikut kehadiran.":""}</div>`:""}</section>`;
+}
 const tapis=L=>pilih?L.filter(x=>x.tarikh===pilih):L.slice(0,30);
 const statusYuran=y=>y.dibayar?"Bayar":today()>y.bulan.slice(0,8)+"09"?"Tunggakan":"Belum Bayar";
 function kehadiran(){
@@ -195,8 +219,8 @@ function papar(){
  $("info").style.display=tab==="utama"?"":"none";
  const tanpa=`<section>${guru?"Belum ada murid. Daftarkan murid pertama di tab Utama.":"Belum ada anak disambungkan ke akaun ini. Sila hubungi guru."}</section>`;
  let h="";
- if(tab==="utama")h=(guru?daftarBorang()+bahagianUmum():bahagianUmum()+(m?pilihan(false)+ringkasanBulan()+kehadiran():tanpa));
- else if(tab==="hadir"&&guru)h=(m?pilihan():"")+skrinKelas()+(m?kehadiran():"");
+ if(tab==="utama")h=(guru?daftarBorang()+bahagianUmum():bahagianUmum()+(m?pilihan(false)+ringkasanBulan()+kalendar()+kehadiran():tanpa));
+ else if(tab==="hadir"&&guru)h=(m?pilihan():"")+skrinKelas()+(m?kalendar()+kehadiran():"");
  else if(tab==="bacaan")h=m?pilihan()+bacaanSection(t)+bahagianUlasan():tanpa;
  else if(tab==="hafazan")h=m?pilihan()+senarai(SURAH,"hafazan","Hafazan surah")+senarai(SOLAT,"solat","Bacaan solat")+sejarah():tanpa;
  else if(tab==="yuran")h=(guru?ringkasanYuran():"")+(m?pilihan(false)+bahagianYuran():(guru?"":tanpa));
@@ -234,6 +258,7 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  if(b.dataset.padamum&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
  if(b.dataset.padambil&&b.textContent==="Padam bil"){b.textContent="Sahkan padam";return}
  if(b.dataset.set&&b.textContent!=="Sahkan set semula?"){b.textContent="Sahkan set semula?";return}
+ if(b.dataset.kal){const[y,mm]=(kalBln||today().slice(0,7)).split("-").map(Number),d=new Date(y,mm-1+(+b.dataset.kal),1);kalBln=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");return papar()}
  if(b.dataset.lipat){const k=b.dataset.lipat;dibuka.has(k)?dibuka.delete(k):dibuka.add(k);return papar()}
  if(b.dataset.wa)return hantarWA(b.dataset.wa);
  if(b.dataset.resit)return janaResit(b.dataset.resit);
@@ -267,6 +292,7 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
   else if(b.id==="hantarUm"){const t=$("umTajuk").value.trim(),i=$("umIsi").value.trim();if(!t||!i)return ralat("Isi tajuk dan isi pengumuman.");await q(db.from("pengumuman").insert({tajuk:t,isi:i}))}
   else if(b.dataset.padamum)await q(db.from("pengumuman").delete().eq("id",b.dataset.padamum));
   else if(b.id==="cetakLaporan")return janaLaporan($("laporanBln").value||hari().slice(0,7));
+  else if(b.id==="tandaCuti"){const c=cuti.find(x=>x.tarikh===hari());await q(c?db.from("cuti_kelas").delete().eq("tarikh",hari()):db.from("cuti_kelas").insert({tarikh:hari(),sebab:$("sebabCuti").value,catatan:$("catCuti").value.trim()||null}))}
   else if(b.id==="simpanUl"){const t=$("ul").value.trim(),k={murid_id:id,tarikh:hari()};await q(t?db.from("ulasan").upsert({...k,teks:t},{onConflict:"murid_id,tarikh"}):db.from("ulasan").delete().match(k))}
   else if(b.dataset.padam)await q(db.from("rekod_bacaan").delete().eq("id",b.dataset.padam));
   await muat();
