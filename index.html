@@ -23,6 +23,7 @@ header{text-align:center;color:#fff;padding:28px 16px 20px;border-radius:50% 50%
 header div{font:700 88px/1.5 Amiri,serif;color:#f4d68a}header h1{margin:0;font:700 30px/1.8 Amiri,serif}header p{margin:4px 0 0}
 section{border-top:4px solid #d9ae4a;box-shadow:0 4px 14px #0a54461a}h2{color:var(--main)}button,select,input{min-height:42px}button{font-weight:600}
 details{flex-basis:100%}summary{cursor:pointer;padding:8px 0;color:var(--main)}.ayat{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px}
+.sl{padding:6px 2px;border-radius:10px;border:2px solid transparent}.sl.kini{background:var(--main);color:var(--on)}.sl.kini .mute{color:inherit}.sl.lagi{border-color:#d9ae4a}
 .waktu{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 #jam{font-size:30px;margin:0}
 #resit{position:fixed;inset:0;overflow:auto;background:#fff;color:#111;padding:24px;z-index:9}
@@ -32,7 +33,7 @@ details{flex-basis:100%}summary{cursor:pointer;padding:8px 0;color:var(--main)}.
 </head>
 <body><main>
 <header><div lang="ar" dir="rtl">اِقْرَأْ</div><h1 lang="ms-Arab" dir="rtl">کلس القرءان الريان</h1><p>Rekod bacaan dan hafazan anak</p></header>
-<section id="info"><h2 id="jam"></h2><div id="masihi"></div><div id="hijri"></div><div id="kira" class="a"></div><h2 style="margin-top:10px">Waktu solat, Kuala Muda</h2><div id="solat" class="waktu">Memuatkan…</div></section>
+<section id="info"><h2 id="jam"></h2><div id="masihi"></div><div id="hijri"></div><div id="kira" class="a"></div><h2 style="margin-top:10px">Waktu solat, Kuala Muda</h2><div id="solat" class="waktu">Memuatkan…</div><div id="seterusnya" class="mute" style="margin-top:8px;text-align:center"></div></section>
 <p id="ralat" class="u" role="alert"></p>
 <div id="isi"></div>
 </main>
@@ -211,11 +212,23 @@ async function ambilSolat(t){
  if(!jadual){try{const res=await fetch(`https://api.waktusolat.app/v2/solat/KDH02?year=${y}&month=${+m}`);if(!res.ok)throw 0;jadual=await res.json();try{localStorage.setItem(k,JSON.stringify(jadual))}catch(e){}}catch(e){jadual=null}}
  paparHari="";
 }
+let hariIni=null;
+function sorotSolat(){
+ const el=$("seterusnya");document.querySelectorAll(".sl").forEach(d=>d.className="sl");
+ if(!hariIni){el.textContent="";return}
+ const p=hariIni,s=Date.now()/1e3,W=[["fajr","Subuh"],["dhuhr","Zohor"],["asr","Asar"],["maghrib","Maghrib"],["isha","Isyak"]];
+ let kini=null;W.forEach(([k])=>{if(s>=p[k])kini=k});if(s>=p.syuruk&&s<p.dhuhr)kini=null;
+ const nx=W.find(([k])=>p[k]>s);
+ if(kini){const d=document.querySelector(`.sl[data-k="${kini}"]`);if(d)d.className="sl kini"}
+ if(nx){const d=document.querySelector(`.sl[data-k="${nx[0]}"]`);if(d&&d.className==="sl")d.className="sl lagi";const m=Math.max(1,Math.ceil((p[nx[0]]-s)/60));el.textContent=`Seterusnya: ${nx[1]} dalam ${m>=60?Math.floor(m/60)+" jam ":""}${m%60} minit`}
+ else el.textContent="Seterusnya: Subuh esok";
+}
 function paparSolat(t){
  const p=jadual&&jadual.prayers.find(x=>x.day===+t.slice(8));
+ hariIni=p||null;
  if(!p){$("solat").textContent="Waktu solat tidak dapat dimuatkan.";$("hijri").textContent="";return}
  const[hy,hm,hd]=p.hijri.split("-");$("hijri").textContent=`${+hd} ${BULAN_H[+hm-1]} ${hy}H`;
- $("solat").innerHTML=[["Subuh","fajr"],["Syuruk","syuruk"],["Zohor","dhuhr"],["Asar","asr"],["Maghrib","maghrib"],["Isyak","isha"]].map(([n,k])=>`<div><span class="mute">${n}</span><br><b>${new Date(p[k]*1000).toLocaleTimeString("ms-MY",{timeZone:tz,hour:"numeric",minute:"2-digit"})}</b></div>`).join("");
+ $("solat").innerHTML=[["Subuh","fajr"],["Syuruk","syuruk"],["Zohor","dhuhr"],["Asar","asr"],["Maghrib","maghrib"],["Isyak","isha"]].map(([n,k])=>`<div class="sl" data-k="${k}"><span class="mute">${n}</span><br><b>${new Date(p[k]*1000).toLocaleTimeString("ms-MY",{timeZone:tz,hour:"numeric",minute:"2-digit"})}</b></div>`).join("");
 }
 async function detik(){
  const now=new Date(),t=tarikhMY();
@@ -228,7 +241,7 @@ async function detik(){
   paparSolat(t);
  }
 }
-detik();setInterval(detik,1000);
+detik();setInterval(sorotSolat,1000);setInterval(detik,1000);
 </script>
 </body>
 </html>
