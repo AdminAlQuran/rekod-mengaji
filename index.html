@@ -205,6 +205,40 @@ function lencana(m){
  const A=B.concat(P);
  return `<section><h2>Lencana (${A.filter(x=>x[2]).length} diperoleh)</h2><div class="lcn">`+A.map(([i,n,ok])=>`<div class="lc${ok?" ok":""}"><b>${i}</b>${n}</div>`).join("")+`</div><div class="mute" style="margin-top:8px">Hadir penuh: semua hari yang direkodkan dalam bulan itu (sekurang-kurangnya 4 hari) berstatus Hadir. Hari lewat dan hari cuti tidak dikira sebagai hadir penuh.</div></section>`+sijil();
 }
+const nmM=i=>(murid.find(x=>x.id===i)||{}).nama||i;
+const EKS=[
+ ["murid","Senarai murid","murid","id",["ID","Nama","Tahap mula","Telefon waris","Didaftar"],r=>[r.id,r.nama,nama(r.tahap_mula),r.tel_waris,r.dicipta]],
+ ["bacaan","Bacaan Iqra dan Al-Quran","rekod_bacaan","id",["Murid","Tarikh","Tahap","Muka surat","Gred","Tamat"],r=>[nmM(r.murid_id),r.tarikh,nama(r.tahap),r.muka_surat,r.gred,r.tamat?"Ya":""]],
+ ["hafazan","Hafazan dan bacaan solat","penilaian","id",["Murid","Jenis","Butiran","Status","Ayat","Tarikh"],r=>[nmM(r.murid_id),r.jenis,r.butir,r.status,r.ayat,r.tarikh]],
+ ["kehadiran","Kehadiran","kehadiran","id",["Murid","Tarikh","Status"],r=>[nmM(r.murid_id),r.tarikh,r.status]],
+ ["yuran","Yuran","yuran","id",["Murid","Bulan","Jumlah (RM)","Tarikh bayar","Cara bayaran"],r=>[nmM(r.murid_id),r.bulan.slice(0,7),r.jumlah,r.dibayar,r.kaedah]],
+ ["ulasan","Ulasan guru","ulasan","id",["Murid","Tarikh","Ulasan"],r=>[nmM(r.murid_id),r.tarikh,r.teks]],
+ ["cuti","Hari cuti","cuti_kelas","tarikh",["Tarikh","Sebab","Catatan"],r=>[r.tarikh,r.sebab,r.catatan]],
+ ["umum","Pengumuman","pengumuman","id",["Tarikh","Tajuk","Isi"],r=>[r.dicipta,r.tajuk,r.isi]]
+];
+function buatCsv(kepala,baris){
+ const sel=v=>{if(v===null||v===undefined)return"";let t=String(v);if(typeof v==="string"&&/^[=+\-@\t\r]/.test(t))t="'"+t;return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+ return "\ufeff"+[kepala,...baris].map(b=>b.map(sel).join(",")).join("\r\n")+"\r\n";
+}
+async function semuaBaris(tbl,ord){
+ let h=[];
+ for(let f=0;;f+=1000){const d=await q(db.from(tbl).select("*").order(ord,{ascending:true}).range(f,f+999));h=h.concat(d);if(d.length<1000)return h}
+}
+async function eksport(k){
+ const e=EKS.find(x=>x[0]===k),d=await semuaBaris(e[2],e[3]),csv=buatCsv(e[4],d.map(e[5]));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ a.download=`kelas-ar-rayyan_${k}_${today()}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ return d.length;
+}
+const eksporBahagian=()=>`<section><h2>Eksport data (CSV)</h2><div class="mute">Simpan salinan setiap bulan. Fail ini mengandungi maklumat peribadi murid, jadi simpan di tempat selamat dan jangan kongsi.</div>`+EKS.map(e=>`<div class="li"><span>${e[1]}</span><button data-eks="${e[0]}">Muat turun</button></div>`).join("")+`<div class="row"><button class="on" data-eks="semua">Muat turun semua</button></div><p id="eksMesej" role="status" class="mute"></p></section>`;
+async function eksportKlik(b){
+ const k=b.dataset.eks,m=$("eksMesej");b.disabled=true;m.textContent="Menyediakan fail…";
+ try{
+  if(k==="semua"){let n=0;for(const e of EKS){n+=await eksport(e[0]);await new Promise(r=>setTimeout(r,600))}m.textContent=`${EKS.length} fail dimuat turun (${n} baris). Jika pelayar bertanya, benarkan muat turun berbilang fail.`}
+  else m.textContent=`Selesai, ${await eksport(k)} baris dimuat turun.`;
+ }catch(x){m.textContent="Gagal menyediakan fail. Cuba lagi."}
+ finally{b.disabled=false}
+}
 const tapis=L=>pilih?L.filter(x=>x.tarikh===pilih):L.slice(0,30);
 const statusYuran=y=>y.dibayar?"Bayar":today()>y.bulan.slice(0,8)+"09"?"Tunggakan":"Belum Bayar";
 function kehadiran(){
@@ -271,7 +305,7 @@ function papar(){
  else if(tab==="bacaan")h=m?pilihan()+(guru?kemajuan(m)+lencana(m):"")+bacaanSection(t)+bahagianUlasan():tanpa;
  else if(tab==="hafazan")h=m?pilihan()+senarai(SURAH.slice(0,22),"hafazan","Ayat lazim (An-Nas hingga Ad-Dhuha)")+senarai(SURAH.slice(22),"hafazan","Surah pilihan",22)+senarai(SOLAT,"solat","Bacaan solat")+sejarah():tanpa;
  else if(tab==="yuran")h=(guru?ringkasanYuran():"")+(m?pilihan(false)+bahagianYuran():(guru?"":tanpa));
- else if(tab==="lagi")h=kadProfil()+tetapan()+(m?`<p class="mute">Murid dipilih untuk laporan dan urus murid:</p>`+pilihan(false)+laporanBorang():"")+borangKl()+(guru&&m?urus(m):"")+privasi()+`<div class="row"><button id="keluar">Log keluar</button></div>`;
+ else if(tab==="lagi")h=kadProfil()+tetapan()+(m?`<p class="mute">Murid dipilih untuk laporan dan urus murid:</p>`+pilihan(false)+laporanBorang():"")+borangKl()+(guru&&m?urus(m):"")+(guru?eksporBahagian():"")+privasi()+`<div class="row"><button id="keluar">Log keluar</button></div>`;
  $("isi").innerHTML=h;
  lipat();
 }
@@ -308,6 +342,7 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  if(b.dataset.kal){const[y,mm]=(kalBln||today().slice(0,7)).split("-").map(Number),d=new Date(y,mm-1+(+b.dataset.kal),1);kalBln=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");return papar()}
  if(b.dataset.lipat){const k=b.dataset.lipat;dibuka.has(k)?dibuka.delete(k):dibuka.add(k);return papar()}
  if(b.dataset.wa)return hantarWA(b.dataset.wa);
+ if(b.dataset.eks)return eksportKlik(b);
  if(b.dataset.sijil)return janaSijil(b.dataset.sijil);
  if(b.dataset.resit)return janaResit(b.dataset.resit);
  if(b.id==="tukarKl"){const a=$("kl1").value,m=$("klMesej");
