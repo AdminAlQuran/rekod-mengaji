@@ -117,12 +117,13 @@ async function muat(){
 if(guru&&tab==="utama")await muatDash();
 umum=await q(db.from("pengumuman").select("*").order("dicipta",{ascending:false}).limit(20));
  cuti=await q(db.from("cuti_kelas").select("*").order("tarikh",{ascending:false}));
+ tugasan=await q(db.from("tugasan").select("*").order("dicipta",{ascending:false}).limit(100));
  const ambil=(t,k)=>id?q(db.from(t).select("*").eq("murid_id",id).order(k,{ascending:false})):[];
  [hadir,yuran,ulasan]=await Promise.all([ambil("kehadiran","tarikh"),ambil("yuran","bulan"),ambil("ulasan","tarikh")]);
  if(guru)[kelas,hutang]=await Promise.all([q(db.from("kehadiran").select("*").eq("tarikh",hari())),q(db.from("yuran").select("*").is("dibayar",null).order("bulan"))]);
  papar();
 }
-let kelas=[],hutang=[],umum=[],cuti=[];
+let kelas=[],hutang=[],umum=[],cuti=[],tugasan=[];
 function blokCuti(){
  const c=cuti.find(x=>x.tarikh===hari());
  return `<div style="margin:8px 0">`+(c?`<div class="u">Tarikh ini ditandakan ${esc(c.sebab)}${c.catatan?": "+esc(c.catatan):""}. Jika ada kelas ganti, teruskan tanda kehadiran atau batalkan cuti.</div>`:`<div class="row"><select id="sebabCuti" aria-label="Jenis cuti"><option>Cuti peristiwa</option><option>Cuti kelas</option></select><input id="catCuti" placeholder="Catatan (jika ada)" maxlength="100"></div>`)+`<div class="row"><button id="tandaCuti">${c?"Batalkan cuti":"Tandakan cuti"}</button></div></div>`;
@@ -261,6 +262,12 @@ function dashboard(){
  <div class="mute" style="margin-top:12px">Kehadiran bulan ini</div>${jum?`<div class="pct"><span>Hadir atau lewat</span><b>${pct}%</b></div><progress max="100" value="${pct}"></progress><div class="mute">Hadir ${dash.h}, lewat ${dash.l}, tidak hadir ${dash.t} (${jum} rekod)</div>`:'<p class="mute">Tiada rekod kehadiran bulan ini.</p>'}
  <div class="mute" style="margin-top:12px">Yuran bulan ini</div><div class="li"><span>Dikutip</span><b class="a">${rm(sum(dib))}</b></div><div class="mute">Tunai ${rm(sum(dib.filter(x=>x.kaedah==="Tunai")))}, pindahan ${rm(sum(dib.filter(x=>x.kaedah==="Pindahan wang")))}${dib.some(x=>!x.kaedah)?`, tanpa rekod cara bayaran ${rm(sum(dib.filter(x=>!x.kaedah)))}`:""}</div><div class="li"><span>Belum dibayar bulan ini</span><b class="${belum?"u":""}">${rm(belum)}</b></div><div class="li"><span>Jumlah tunggakan keseluruhan</span><b class="${tg?"u":"a"}">${rm(tg)}</b></div>${tiada>0?`<div class="mute">${tiada} murid belum ada bil bulan ini.</div>`:""}</section>`;
 }
+function bahagianTugasan(){
+ const T=tugasan.filter(x=>x.murid_id===null||x.murid_id===id).sort((a,b)=>(a.selesai?1:0)-(b.selesai?1:0)||b.dicipta.localeCompare(a.dicipta));
+ return `<section><h2>Tugasan rumah</h2>`+(guru?`<textarea id="tgIsi" rows="3" style="width:100%" maxlength="500" placeholder="Contoh: Ulang Iqra 3 muka surat 12 dan hafal Al-Mulk ayat 1 hingga 10"></textarea><div class="row"><select id="tgSasaran" aria-label="Untuk siapa"><option value="murid">Murid ini sahaja</option><option value="semua">Semua murid</option></select><input id="tgTarikh" type="date" aria-label="Hantar sebelum (jika ada)"></div><div class="row"><button class="on" id="hantarTg">Hantar tugasan</button></div>`:"")
+ +(T.map(x=>{const lewat=!x.selesai&&x.tarikh_akhir&&x.tarikh_akhir<today(),per=x.murid_id!==null;
+  return `<div class="li"><span>${per?"":'<span class="mute">Untuk semua murid</span><br>'}${esc(x.isi).replace(/\n/g,"<br>")}${x.tarikh_akhir?`<br><span class="${lewat?"u":"mute"}">Hantar sebelum ${dmy(x.tarikh_akhir)}${lewat?" (lewat)":""}</span>`:""}</span>${per?`<span class="${x.selesai?"a":"u"}">${x.selesai?"Selesai":"Belum"}</span>`:""}${guru?`${per?`<button data-tgs="${x.id}" data-v="${x.selesai?"":"1"}">${x.selesai?"Buka semula":"Tanda selesai"}</button>`:""}<button data-tgp="${x.id}">Padam</button>`:""}</div>`}).join("")||'<p class="mute">Tiada tugasan.</p>')+"</section>";
+}
 const tapis=L=>pilih?L.filter(x=>x.tarikh===pilih):L.slice(0,30);
 const statusYuran=y=>y.dibayar?"Bayar":today()>y.bulan.slice(0,8)+"09"?"Tunggakan":"Belum Bayar";
 function kehadiran(){
@@ -322,9 +329,9 @@ function papar(){
  $("info").style.display=tab==="utama"?"":"none";
  const tanpa=`<section>${guru?"Belum ada murid. Daftarkan murid pertama di tab Utama.":"Belum ada anak disambungkan ke akaun ini. Sila hubungi guru."}</section>`;
  let h="";
- if(tab==="utama")h=(guru?dashboard()+daftarBorang()+bahagianUmum():bahagianUmum()+(m?pilihan(false)+ringkasanBulan()+kemajuan(m)+lencana(m)+kalendar()+kehadiran():tanpa));
+ if(tab==="utama")h=(guru?dashboard()+daftarBorang()+bahagianUmum():bahagianUmum()+(m?pilihan(false)+bahagianTugasan()+ringkasanBulan()+kemajuan(m)+lencana(m)+kalendar()+kehadiran():tanpa));
  else if(tab==="hadir"&&guru)h=(m?pilihan():"")+skrinKelas()+(m?kalendar()+kehadiran():"");
- else if(tab==="bacaan")h=m?pilihan()+(guru?kemajuan(m)+lencana(m):"")+bacaanSection(t)+bahagianUlasan():tanpa;
+ else if(tab==="bacaan")h=m?pilihan()+(guru?bahagianTugasan()+kemajuan(m)+lencana(m):"")+bacaanSection(t)+bahagianUlasan():tanpa;
  else if(tab==="hafazan")h=m?pilihan()+senarai(SURAH.slice(0,22),"hafazan","Ayat lazim (An-Nas hingga Ad-Dhuha)")+senarai(SURAH.slice(22),"hafazan","Surah pilihan",22)+senarai(SOLAT,"solat","Bacaan solat")+sejarah():tanpa;
  else if(tab==="yuran")h=(guru?ringkasanYuran():"")+(m?pilihan(false)+bahagianYuran():(guru?"":tanpa));
  else if(tab==="lagi")h=kadProfil()+tetapan()+(m?`<p class="mute">Murid dipilih untuk laporan dan urus murid:</p>`+pilihan(false)+laporanBorang():"")+borangKl()+(guru&&m?urus(m):"")+(guru?eksporBahagian():"")+privasi()+`<div class="row"><button id="keluar">Log keluar</button></div>`;
@@ -358,6 +365,7 @@ function janaResit(n){
 }
 $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  if(b.dataset.padam&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
+ if(b.dataset.tgp&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
  if(b.dataset.padamum&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
  if(b.dataset.padambil&&b.textContent==="Padam bil"){b.textContent="Sahkan padam";return}
  if(b.dataset.set&&b.textContent!=="Sahkan set semula?"){b.textContent="Sahkan set semula?";return}
@@ -399,6 +407,9 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
   else if(b.dataset.padamum)await q(db.from("pengumuman").delete().eq("id",b.dataset.padamum));
   else if(b.id==="cetakLaporan")return janaLaporan($("laporanBln").value||hari().slice(0,7));
   else if(b.id==="tandaCuti"){const c=cuti.find(x=>x.tarikh===hari());await q(c?db.from("cuti_kelas").delete().eq("tarikh",hari()):db.from("cuti_kelas").insert({tarikh:hari(),sebab:$("sebabCuti").value,catatan:$("catCuti").value.trim()||null}))}
+  else if(b.id==="hantarTg"){const i=$("tgIsi").value.trim();if(!i)return ralat("Tulis tugasan dahulu.");await q(db.from("tugasan").insert({murid_id:$("tgSasaran").value==="semua"?null:id,isi:i,tarikh_akhir:$("tgTarikh").value||null}))}
+  else if(b.dataset.tgs)await q(db.from("tugasan").update({selesai:!!b.dataset.v}).eq("id",b.dataset.tgs));
+  else if(b.dataset.tgp)await q(db.from("tugasan").delete().eq("id",b.dataset.tgp));
   else if(b.id==="simpanUl"){const t=$("ul").value.trim(),k={murid_id:id,tarikh:hari()};await q(t?db.from("ulasan").upsert({...k,teks:t},{onConflict:"murid_id,tarikh"}):db.from("ulasan").delete().match(k))}
   else if(b.dataset.padam)await q(db.from("rekod_bacaan").delete().eq("id",b.dataset.padam));
   await muat();
