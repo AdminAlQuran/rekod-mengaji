@@ -114,6 +114,7 @@ async function muat(){
  if(!murid.some(m=>m.id===id))id=murid[0]?murid[0].id:null;
  rec=id?await q(db.from("rekod_bacaan").select("*").eq("murid_id",id).order("tarikh",{ascending:false}).order("id",{ascending:false})):[];
  nilai=id?await q(db.from("penilaian").select("*").eq("murid_id",id).order("tarikh",{ascending:false})):[];
+if(guru&&tab==="utama")await muatDash();
 umum=await q(db.from("pengumuman").select("*").order("dicipta",{ascending:false}).limit(20));
  cuti=await q(db.from("cuti_kelas").select("*").order("tarikh",{ascending:false}));
  const ambil=(t,k)=>id?q(db.from(t).select("*").eq("murid_id",id).order(k,{ascending:false})):[];
@@ -239,6 +240,27 @@ async function eksportKlik(b){
  }catch(x){m.textContent="Gagal menyediakan fail. Cuba lagi."}
  finally{b.disabled=false}
 }
+let dashBln=today().slice(0,7),dash=null;
+async function muatDash(){
+ const b=dashBln,[y,mm]=b.split("-").map(Number),akhir=new Date(y,mm,1).toLocaleDateString("en-CA");
+ const kira=async st=>{const{count,error}=await db.from("kehadiran").select("*",{count:"exact",head:true}).gte("tarikh",b+"-01").lt("tarikh",akhir).eq("status",st);if(error){ralat("Ralat: "+error.message);throw error}return count||0};
+ try{
+  const[h,l,t,tamat,yr]=await Promise.all([kira("Hadir"),kira("Lewat"),kira("Tidak Hadir"),q(db.from("rekod_bacaan").select("murid_id,tahap").eq("tamat",true).eq("gred","A")),q(db.from("yuran").select("jumlah,dibayar,kaedah").eq("bulan",b+"-01"))]);
+  dash={b,h,l,t,tamat,yr};
+ }catch(e){dash=null}
+}
+function dashboard(){
+ const[y,mm]=dashBln.split("-").map(Number),nav=`<div class="row" style="flex-wrap:nowrap"><button data-dash="-1" aria-label="Bulan sebelum" style="flex:0 0 48px">‹</button><b style="flex:1;text-align:center">${NAMA_BLN[mm-1]} ${y}</b><button data-dash="1" aria-label="Bulan seterusnya" style="flex:0 0 48px">›</button></div>`;
+ if(!dash||dash.b!==dashBln)return `<section><h2>Dashboard kelas</h2>${nav}<p class="mute">${dash===null?"Data belum dapat dimuatkan.":"Memuatkan…"}</p></section>`;
+ const N=murid.length,dist=Array(8).fill(0);
+ murid.forEach(m=>{let n=m.tahap_mula;dash.tamat.filter(r=>r.murid_id===m.id).forEach(r=>n=Math.max(n,Math.min(r.tahap+1,7)));dist[n]++});
+ const jum=dash.h+dash.l+dash.t,pct=jum?Math.round((dash.h+dash.l)*100/jum):0,sum=a=>a.reduce((n,x)=>n+Number(x.jumlah),0),rm=v=>"RM"+v.toFixed(2);
+ const dib=dash.yr.filter(x=>x.dibayar),belum=sum(dash.yr.filter(x=>!x.dibayar)),tg=sum(hutang.filter(x=>statusYuran(x)==="Tunggakan")),tiada=N-dash.yr.length;
+ return `<section><h2>Dashboard kelas</h2>${nav}<p><b>${N}</b> murid berdaftar</p>
+ <div class="mute">Murid ikut tahap</div>`+[1,2,3,4,5,6,7].map(n=>`<div class="pct"><span>${nama(n)}</span><b>${dist[n]}</b></div><progress max="${Math.max(N,1)}" value="${dist[n]}"></progress>`).join("")+`
+ <div class="mute" style="margin-top:12px">Kehadiran bulan ini</div>${jum?`<div class="pct"><span>Hadir atau lewat</span><b>${pct}%</b></div><progress max="100" value="${pct}"></progress><div class="mute">Hadir ${dash.h}, lewat ${dash.l}, tidak hadir ${dash.t} (${jum} rekod)</div>`:'<p class="mute">Tiada rekod kehadiran bulan ini.</p>'}
+ <div class="mute" style="margin-top:12px">Yuran bulan ini</div><div class="li"><span>Dikutip</span><b class="a">${rm(sum(dib))}</b></div><div class="mute">Tunai ${rm(sum(dib.filter(x=>x.kaedah==="Tunai")))}, pindahan ${rm(sum(dib.filter(x=>x.kaedah==="Pindahan wang")))}${dib.some(x=>!x.kaedah)?`, tanpa rekod cara bayaran ${rm(sum(dib.filter(x=>!x.kaedah)))}`:""}</div><div class="li"><span>Belum dibayar bulan ini</span><b class="${belum?"u":""}">${rm(belum)}</b></div><div class="li"><span>Jumlah tunggakan keseluruhan</span><b class="${tg?"u":"a"}">${rm(tg)}</b></div>${tiada>0?`<div class="mute">${tiada} murid belum ada bil bulan ini.</div>`:""}</section>`;
+}
 const tapis=L=>pilih?L.filter(x=>x.tarikh===pilih):L.slice(0,30);
 const statusYuran=y=>y.dibayar?"Bayar":today()>y.bulan.slice(0,8)+"09"?"Tunggakan":"Belum Bayar";
 function kehadiran(){
@@ -300,7 +322,7 @@ function papar(){
  $("info").style.display=tab==="utama"?"":"none";
  const tanpa=`<section>${guru?"Belum ada murid. Daftarkan murid pertama di tab Utama.":"Belum ada anak disambungkan ke akaun ini. Sila hubungi guru."}</section>`;
  let h="";
- if(tab==="utama")h=(guru?daftarBorang()+bahagianUmum():bahagianUmum()+(m?pilihan(false)+ringkasanBulan()+kemajuan(m)+lencana(m)+kalendar()+kehadiran():tanpa));
+ if(tab==="utama")h=(guru?dashboard()+daftarBorang()+bahagianUmum():bahagianUmum()+(m?pilihan(false)+ringkasanBulan()+kemajuan(m)+lencana(m)+kalendar()+kehadiran():tanpa));
  else if(tab==="hadir"&&guru)h=(m?pilihan():"")+skrinKelas()+(m?kalendar()+kehadiran():"");
  else if(tab==="bacaan")h=m?pilihan()+(guru?kemajuan(m)+lencana(m):"")+bacaanSection(t)+bahagianUlasan():tanpa;
  else if(tab==="hafazan")h=m?pilihan()+senarai(SURAH.slice(0,22),"hafazan","Ayat lazim (An-Nas hingga Ad-Dhuha)")+senarai(SURAH.slice(22),"hafazan","Surah pilihan",22)+senarai(SOLAT,"solat","Bacaan solat")+sejarah():tanpa;
@@ -339,6 +361,7 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  if(b.dataset.padamum&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
  if(b.dataset.padambil&&b.textContent==="Padam bil"){b.textContent="Sahkan padam";return}
  if(b.dataset.set&&b.textContent!=="Sahkan set semula?"){b.textContent="Sahkan set semula?";return}
+ if(b.dataset.dash){const[y,mm]=dashBln.split("-").map(Number),d=new Date(y,mm-1+(+b.dataset.dash),1);dashBln=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");dash=undefined;papar();await muatDash();return papar()}
  if(b.dataset.kal){const[y,mm]=(kalBln||today().slice(0,7)).split("-").map(Number),d=new Date(y,mm-1+(+b.dataset.kal),1);kalBln=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");return papar()}
  if(b.dataset.lipat){const k=b.dataset.lipat;dibuka.has(k)?dibuka.delete(k):dibuka.add(k);return papar()}
  if(b.dataset.wa)return hantarWA(b.dataset.wa);
@@ -389,7 +412,7 @@ $("isi").onchange=async e=>{const s=e.target;
   else if(s.dataset.jenis)await simpanNilai(s.dataset.jenis,s.dataset.butir,{status:s.value});
  }catch(x){}
 };
-$("nav").onclick=e=>{const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;papar();window.scrollTo(0,0)};
+$("nav").onclick=async e=>{const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;if(guru&&tab==="utama"&&(!dash||dash.b!==dashBln)){papar();await muatDash()}papar();window.scrollTo(0,0)};
 $("menu").onclick=()=>{tab="lagi";papar();window.scrollTo(0,0)};
 muat().catch(()=>{});
 
