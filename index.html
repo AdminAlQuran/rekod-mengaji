@@ -75,6 +75,7 @@ main{padding-bottom:104px}
 .kontras section{border:2px solid var(--line)}.kontras button,.kontras select,.kontras input,.kontras textarea{border:2px solid var(--ink)}
 .kontras:focus-visible,.kontras :focus-visible{outline:4px solid #ff0}
 @media print{body{zoom:1!important}}
+footer#hakcipta{text-align:center;color:var(--mute);font-size:13px;margin:20px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body><a id="skip" class="skip" href="#isi">Langkau ke kandungan</a><main>
@@ -82,6 +83,7 @@ main{padding-bottom:104px}
 <section id="info"><h2 id="jam"></h2><div id="masihi"></div><div id="hijri"></div><div id="kira" class="a"></div><h2 id="hSolat" style="margin-top:10px">Waktu solat, Kuala Muda</h2><div id="solat" class="waktu">Memuatkan…</div><div id="seterusnya" class="mute" style="margin-top:8px;text-align:center"></div></section>
 <p id="ralat" class="u" role="alert"></p>
 <div id="isi" tabindex="-1"></div><div id="siar" class="sr" role="status" aria-live="polite"></div>
+<footer id="hakcipta">Hak Cipta Terpelihara © Kelas Al-Quran Ar-Rayyan 2026</footer>
 </main>
 <nav id="nav" aria-label="Menu utama"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -333,6 +335,7 @@ Lebih besar|Extra large|كبير جداً
 Kontras tinggi|High contrast|تباين عالٍ
 Fon mudah dibaca|Easy-to-read font|خط سهل القراءة
 Pilihan ini disimpan pada peranti ini.|These settings are saved on this device.|تُحفظ هذه الإعدادات على هذا الجهاز.
+Hak Cipta Terpelihara © Kelas Al-Quran Ar-Rayyan 2026|All rights reserved © Ar-Rayyan Quran Class 2026|جميع الحقوق محفوظة © فصل الريان لتعليم القرآن 2026
 An-Nas|An-Nas|الناس
 Al-Falaq|Al-Falaq|الفلق
 Al-Ikhlas|Al-Ikhlas|الإخلاص
@@ -448,7 +451,7 @@ function applyLang(){
  const d=document.documentElement;d.lang=LANG;d.dir=LANG==="ar"?"rtl":"ltr";
  $("subtajuk").textContent=trTxt("Rekod bacaan dan hafazan anak");$("hSolat").textContent=trTxt("Waktu solat, Kuala Muda");
  $("menu").setAttribute("aria-label",trTxt("Menu"));$("nav").setAttribute("aria-label",trTxt("Menu utama"));
- $("skip").textContent=trTxt("Langkau ke kandungan");document.title=trTxt("Kelas Al-Quran Ar-Rayyan");
+ $("skip").textContent=trTxt("Langkau ke kandungan");$("hakcipta").textContent=trTxt("Hak Cipta Terpelihara © Kelas Al-Quran Ar-Rayyan 2026");document.title=trTxt("Kelas Al-Quran Ar-Rayyan");
 }
 
 const today=()=>new Date().toLocaleDateString("en-CA");
