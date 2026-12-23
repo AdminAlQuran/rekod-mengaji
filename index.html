@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ar-Rayyan">
 <meta name="claude:search" content="Prototaip sistem rekod bacaan Al-Quran, Iqra, hafazan surah dan bacaan solat. Guru mengisi rekod harian dan waris melihat kemajuan murid.">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef5f2;--card:#fff;--ink:#12312b;--mute:#557069;--line:#cbded7;--main:#0b6b58;--on:#fff;--warn:#8a5300;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1d1a;--card:#152b26;--ink:#e6f2ee;--mute:#9bb8af;--line:#2b4a42;--main:#5fd0b4;--on:#06221c;--warn:#f0bc62}}
@@ -27,7 +27,7 @@ button{cursor:pointer}button.on{background:var(--main);color:var(--on);border-co
 progress{width:100%;accent-color:var(--main)}
 header{text-align:center;color:#fff;padding:28px 16px 20px;border-radius:50% 50% 16px 16px/70px 70px 16px 16px;border-bottom:5px solid #d9ae4a;background:repeating-linear-gradient(45deg,#ffffff0d 0 2px,transparent 2px 18px),repeating-linear-gradient(-45deg,#ffffff0d 0 2px,transparent 2px 18px),#0a5446;margin-bottom:14px}
 header div{font:700 88px/1.5 Amiri,serif;color:#f4d68a}header h1{margin:0;font:700 30px/1.8 Amiri,serif}header p{margin:4px 0 0}
-section{border-top:4px solid #d9ae4a;box-shadow:0 4px 14px #0a54461a}h2{color:var(--main)}button,select,input{min-height:42px}button{font-weight:600}
+section{border-top:4px solid #d9ae4a;box-shadow:0 4px 14px #0a54461a}h2{color:var(--main)}button,select,input,textarea{min-height:44px}button{font-weight:600}
 details{flex-basis:100%}summary{cursor:pointer;padding:8px 0;color:var(--main)}.ayat{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px}
 .sl{padding:6px 2px;border-radius:10px;border:2px solid transparent}.sl.kini{background:var(--main);color:var(--on)}.sl.kini .mute{color:inherit}.sl.lagi{border-color:#d9ae4a}
 .waktu{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
@@ -36,8 +36,8 @@ details{flex-basis:100%}summary{cursor:pointer;padding:8px 0;color:var(--main)}.
 #resit div{max-width:420px;margin:auto}#resit td{padding:4px 12px 4px 0;vertical-align:top}#resit button{background:#0a5446;color:#fff;margin:12px 8px 0 0}
 @media print{main,#resit button{display:none}#resit{position:static}}
 header{position:relative}
-#menu{position:absolute;top:58px;right:22px;width:48px;height:48px;min-height:48px;background:#0a5446;color:#f4d68a;border:2px solid #d9ae4a;border-radius:50%;box-shadow:0 2px 8px #0005;font-size:24px;line-height:1;display:none;padding:0}
-header.kecil #menu{top:6px;right:12px}
+#menu{position:absolute;top:58px;inset-inline-end:22px;width:48px;height:48px;min-height:48px;background:#0a5446;color:#f4d68a;border:2px solid #d9ae4a;border-radius:50%;box-shadow:0 2px 8px #0005;font-size:24px;line-height:1;display:none;padding:0}
+header.kecil #menu{top:6px;inset-inline-end:12px}
 header.kecil{padding:12px 64px 8px;border-radius:0 0 20px 20px;margin-bottom:8px}header.kecil div,header.kecil p{display:none}header.kecil h1{font-size:22px;line-height:1.7}
 main{padding-bottom:104px}
 #nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:none;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
@@ -50,27 +50,38 @@ main{padding-bottom:104px}
 .kal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .kal div{padding:6px 0;border-radius:8px;min-height:38px;font-size:13px;line-height:1.2}
 .kal .hd{color:var(--mute);font-weight:600;min-height:0}
-.kal .kC{background:#5b7fa6;color:#fff}.kal .kH{background:#2e8b63;color:#fff}.kal .kL{background:#e6b422;color:#222}.kal .kT{background:#d64545;color:#fff}.kal .kini{outline:2px solid var(--main);outline-offset:1px}
+.kal .kC{background:#456b94;color:#fff}.kal .kH{background:#1f7a52;color:#fff}.kal .kL{background:#e6b422;color:#222}.kal .kT{background:#c0392b;color:#fff}.kal .kini{outline:2px solid var(--main);outline-offset:1px}
 .kal small{display:block;font-size:10px;opacity:.9}
 .tanda{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:8px}.tanda i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .lcn{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
-.lc{text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.3;opacity:.38;filter:grayscale(1)}
+.lc{text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.3;opacity:.6;filter:grayscale(1)}
 .lc b{display:block;font-size:26px;line-height:1.3}
 .lc.ok{opacity:1;filter:none;border:2px solid #d9ae4a;background:color-mix(in srgb,#d9ae4a 14%,var(--card))}
 .laluan{display:flex;align-items:flex-start;justify-content:space-between;margin:10px 0 4px}
 .laluan div{flex:1;text-align:center;font-size:11px;position:relative}
 .laluan i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto 2px;border-radius:50%;border:2px solid var(--line);font-style:normal;font-weight:700;background:var(--card);position:relative;z-index:1}
-.laluan div:not(:last-child)::after{content:"";position:absolute;top:15px;left:50%;width:100%;height:3px;background:var(--line)}
+.laluan div:not(:last-child)::after{content:"";position:absolute;top:15px;inset-inline-start:50%;width:100%;height:3px;background:var(--line)}
 .laluan .sd i{background:var(--main);color:var(--on);border-color:var(--main)}.laluan .sd:not(:last-child)::after{background:var(--main)}
 .laluan .kn i{border-color:#d9ae4a;box-shadow:0 0 0 4px color-mix(in srgb,#d9ae4a 35%,transparent)}
 .pct{display:flex;justify-content:space-between;margin-top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;inset-inline-start:8px;top:-80px;background:#fff;color:#000;padding:12px 16px;border-radius:8px;z-index:30;font-weight:700}.skip:focus{top:8px}
+:focus-visible{outline:3px solid #d9ae4a;outline-offset:2px}
+#isi:focus{outline:none}
+.fon,.fon button,.fon input,.fon select,.fon textarea{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.kontras{--bg:#fff;--card:#fff;--ink:#000;--mute:#1a1a1a;--line:#000;--main:#00463a;--on:#fff}
+.kontras[data-theme=dark]{--bg:#000;--card:#000;--ink:#fff;--mute:#e8e8e8;--line:#fff;--main:#ffd84d;--on:#000}
+@media(prefers-color-scheme:dark){.kontras:not([data-theme=light]){--bg:#000;--card:#000;--ink:#fff;--mute:#e8e8e8;--line:#fff;--main:#ffd84d;--on:#000}}
+.kontras section{border:2px solid var(--line)}.kontras button,.kontras select,.kontras input,.kontras textarea{border:2px solid var(--ink)}
+.kontras:focus-visible,.kontras :focus-visible{outline:4px solid #ff0}
+@media print{body{zoom:1!important}}
 </style>
 </head>
-<body><main>
-<header><div lang="ar" dir="rtl">اِقْرَأْ</div><h1 lang="ms-Arab" dir="rtl">کلس القرءان الريان</h1><p>Rekod bacaan dan hafazan anak</p><button id="menu" aria-label="Menu">☰</button></header>
-<section id="info"><h2 id="jam"></h2><div id="masihi"></div><div id="hijri"></div><div id="kira" class="a"></div><h2 style="margin-top:10px">Waktu solat, Kuala Muda</h2><div id="solat" class="waktu">Memuatkan…</div><div id="seterusnya" class="mute" style="margin-top:8px;text-align:center"></div></section>
+<body><a id="skip" class="skip" href="#isi">Langkau ke kandungan</a><main>
+<header><div lang="ar" dir="rtl">اِقْرَأْ</div><h1 lang="ms-Arab" dir="rtl">کلس القرءان الريان</h1><p id="subtajuk">Rekod bacaan dan hafazan anak</p><button id="menu" aria-label="Menu">☰</button></header>
+<section id="info"><h2 id="jam"></h2><div id="masihi"></div><div id="hijri"></div><div id="kira" class="a"></div><h2 id="hSolat" style="margin-top:10px">Waktu solat, Kuala Muda</h2><div id="solat" class="waktu">Memuatkan…</div><div id="seterusnya" class="mute" style="margin-top:8px;text-align:center"></div></section>
 <p id="ralat" class="u" role="alert"></p>
-<div id="isi"></div>
+<div id="isi" tabindex="-1"></div><div id="siar" class="sr" role="status" aria-live="polite"></div>
 </main>
 <nav id="nav" aria-label="Menu utama"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -80,27 +91,390 @@ const $=id=>document.getElementById(id);
 const SURAH="An-Nas,Al-Falaq,Al-Ikhlas,Al-Masad,An-Nasr,Al-Kafirun,Al-Kawthar,Al-Ma’un,Quraisy,Al-Fil,Al-Humazah,Al-‘Asr,At-Takathur,Al-Qari‘ah,Al-‘Adiyat,Az-Zalzalah,Al-Bayyinah,Al-Qadr,Al-‘Alaq,At-Tin,Asy-Syarh,Ad-Dhuha,Al-Mulk,As-Sajdah,Al-Insan,Yasin,Al-Jumu’ah,Ar-Rum".split(",");
 const SOLAT=["Takbiratul ihram","Al-Fatihah","Tahiyat akhir","Selawat ke atas Nabi","Salam pertama"];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ===== Bahasa ===== */
+let LANG="ms";try{LANG=localStorage.getItem("bhs")||"ms"}catch(e){}
+const LOC={ms:"ms-MY",en:"en-MY",ar:"ar-EG-u-nu-latn"},KAMUS={};
+`Utama|Home|الرئيسية
+Kehadiran|Attendance|الحضور
+Bacaan|Reading|القراءة
+Hafazan|Memorisation|الحفظ
+Yuran|Fees|الرسوم
+Menu|Menu|القائمة
+Menu utama|Main menu|القائمة الرئيسية
+Langkau ke kandungan|Skip to content|انتقل إلى المحتوى
+Rekod bacaan dan hafazan anak|Your child's reading and memorisation records|سجلات قراءة الطفل وحفظه
+Waktu solat, Kuala Muda|Prayer times, Kuala Muda|مواقيت الصلاة، كوالا مودا
+Memuatkan…|Loading…|جارٍ التحميل…
+Log masuk|Log in|تسجيل الدخول
+E-mel|Email|البريد الإلكتروني
+Kata laluan|Password|كلمة المرور
+Log keluar|Log out|تسجيل الخروج
+Akaun ini belum diberi peranan.|This account has not been assigned a role.|لم يُحدَّد دور لهذا الحساب.
+Guru|Teacher|المعلّم
+Waris|Guardian|ولي الأمر
+Pengetua / Pengurus|Principal / Manager|المدير / المسؤول
+Batal|Cancel|إلغاء
+Tutup|Close|إغلاق
+▲ Tutup|▲ Collapse|▲ طيّ
+Padam|Delete|حذف
+Sahkan padam|Confirm delete|تأكيد الحذف
+✎ Edit|✎ Edit|✎ تعديل
+Simpan perubahan|Save changes|حفظ التغييرات
+Semua tarikh|All dates|كل التواريخ
+Pilih tarikh|Choose date|اختر التاريخ
+Pilih murid|Choose student|اختر الطالب
+Tarikh|Date|التاريخ
+Tahap|Level|المستوى
+Gred|Grade|الدرجة
+Status|Status|الحالة
+Muka surat|Page|الصفحة
+Muka surat (cth 45-46)|Page (e.g. 45-46)|الصفحة (مثال 45-46)
+Butiran|Details|التفاصيل
+Jumlah|Amount|المبلغ
+Jumlah RM|Amount (RM)|المبلغ (رينغيت)
+Daftar murid|Register student|تسجيل طالب
+Nama murid|Student name|اسم الطالب
+Tahap mula|Starting level|مستوى البداية
+Dashboard kelas|Class dashboard|لوحة الفصل
+murid berdaftar|students registered|طالباً مسجّلاً
+Murid ikut tahap|Students by level|الطلاب حسب المستوى
+Kehadiran bulan ini|Attendance this month|الحضور هذا الشهر
+Hadir atau lewat|Present or late|حاضر أو متأخر
+Tiada rekod kehadiran bulan ini.|No attendance records this month.|لا توجد سجلات حضور لهذا الشهر.
+Yuran bulan ini|Fees this month|رسوم هذا الشهر
+Dikutip|Collected|المحصَّل
+Belum dibayar bulan ini|Unpaid this month|غير مدفوع هذا الشهر
+Jumlah tunggakan keseluruhan|Total arrears|إجمالي المتأخرات
+Jumlah tunggakan|Total arrears|إجمالي المتأخرات
+Data belum dapat dimuatkan.|Data could not be loaded.|تعذّر تحميل البيانات.
+Bulan sebelum|Previous month|الشهر السابق
+Bulan seterusnya|Next month|الشهر التالي
+Pengumuman|Announcements|الإعلانات
+Tajuk|Title|العنوان
+Isi pengumuman|Announcement text|نص الإعلان
+Siarkan|Publish|نشر
+Tiada pengumuman.|No announcements.|لا توجد إعلانات.
+Isi tajuk dan isi pengumuman.|Please enter a title and the announcement text.|يرجى إدخال العنوان ونص الإعلان.
+Tugasan rumah|Homework|الواجب المنزلي
+Contoh: Ulang Iqra 3 muka surat 12 dan hafal Al-Mulk ayat 1 hingga 10|Example: Repeat Iqra 3 page 12 and memorise Al-Mulk verses 1 to 10|مثال: أعد إقرأ 3 صفحة 12 واحفظ سورة الملك الآيات 1 إلى 10
+Untuk siapa|For whom|لمن
+Murid ini sahaja|This student only|هذا الطالب فقط
+Semua murid|All students|جميع الطلاب
+Hantar sebelum (jika ada)|Due date (optional)|موعد التسليم (اختياري)
+Hantar tugasan|Assign homework|إرسال الواجب
+Tiada tugasan.|No homework.|لا توجد واجبات.
+Untuk semua murid|For all students|لجميع الطلاب
+Belum|Not yet|لم يُنجز بعد
+Selesai|Done|منجز
+Tanda selesai|Mark as done|تحديد كمنجز
+Buka semula|Reopen|إعادة الفتح
+Tulis tugasan dahulu.|Please write the homework first.|يرجى كتابة الواجب أولاً.
+Muka surat terkini|Latest page|آخر صفحة
+Hafazan gred A|Memorisation graded A|الحفظ بدرجة A
+Belum ada|None yet|لا يوجد بعد
+Tiada bil|No bill|لا توجد فاتورة
+Kemajuan|Progress|التقدّم
+Perjalanan bacaan|Reading journey|مسيرة القراءة
+Iqra|Iqra|إقرأ
+Quran|Quran|القرآن
+Muka surat Al-Quran terkini|Latest Quran page|آخر صفحة في القرآن
+Ayat lazim (An-Nas hingga Ad-Dhuha)|Short surahs (An-Nas to Ad-Dhuha)|السور القصيرة (من الناس إلى الضحى)
+Surah pilihan|Selected surahs|السور المختارة
+Bacaan solat gred A|Prayer recitations graded A|أذكار الصلاة بدرجة A
+Bacaan solat|Prayer recitations|أذكار الصلاة
+Tamat Al-Quran|Completed the Quran|ختم القرآن
+5 surah gred A|5 surahs graded A|5 سور بدرجة A
+10 surah gred A|10 surahs graded A|10 سور بدرجة A
+Tamat ayat lazim|Completed short surahs|أتمّ السور القصيرة
+Tamat surah pilihan|Completed selected surahs|أتمّ السور المختارة
+Tamat semua hafazan|Completed all memorisation|أتمّ كل الحفظ
+Tamat bacaan solat|Completed prayer recitations|أتمّ أذكار الصلاة
+Hadir penuh: semua hari yang direkodkan dalam bulan itu (sekurang-kurangnya 4 hari) berstatus Hadir. Hari lewat dan hari cuti tidak dikira sebagai hadir penuh.|Perfect attendance: every day recorded in that month (at least 4 days) is marked Present. Late days and holidays do not count as perfect attendance.|الحضور الكامل: جميع الأيام المسجّلة في ذلك الشهر (4 أيام على الأقل) حالتها حاضر. أيام التأخر والإجازات لا تُحتسب حضوراً كاملاً.
+(diperoleh)|(earned)|(تم الحصول عليه)
+(belum diperoleh)|(not yet earned)|(لم يُحصل عليه بعد)
+Sijil|Certificates|الشهادات
+Sijil Tamat Al-Quran|Quran Completion Certificate|شهادة ختم القرآن
+Sijil Tamat Hafazan Surah Pilihan|Selected Surahs Memorisation Certificate|شهادة حفظ السور المختارة
+Belum layak|Not yet eligible|غير مؤهل بعد
+Jana sijil|Generate certificate|إنشاء الشهادة
+Dengan ini disahkan bahawa|This is to certify that|نشهد بأن
+telah menamatkan bacaan Al-Quran|has completed reading the Quran|قد أتمّ قراءة القرآن الكريم
+Semoga Allah memberkati usaha dan menjadikannya insan yang soleh.|May Allah bless their effort and make them righteous.|بارك الله في جهده وجعله من الصالحين.
+KELAS AL-QURAN AR-RAYYAN|AR-RAYYAN QURAN CLASS|فصل الريان لتعليم القرآن
+Kelas Al-Quran Ar-Rayyan|Ar-Rayyan Quran Class|فصل الريان لتعليم القرآن
+Cetak / Simpan PDF|Print / Save as PDF|طباعة / حفظ PDF
+Kalendar kehadiran|Attendance calendar|تقويم الحضور
+Hadir|Present|حاضر
+Lewat|Late|متأخر
+Tidak Hadir|Absent|غائب
+Tidak hadir|Absent|غائب
+Cuti|Holiday|إجازة
+Kelas ganti pada hari cuti dipaparkan mengikut kehadiran.|Make-up classes held on a holiday are shown by attendance.|الحصص التعويضية في أيام الإجازة تُعرض حسب الحضور.
+Tandakan cuti|Mark holiday|تحديد إجازة
+Kemas kini cuti|Update holiday|تحديث الإجازة
+Batalkan cuti|Cancel holiday|إلغاء الإجازة
+Catatan (jika ada)|Note (optional)|ملاحظة (اختياري)
+Jenis cuti|Type of holiday|نوع الإجازة
+Cuti peristiwa|Event holiday|إجازة مناسبة
+Cuti kelas|Class holiday|إجازة الفصل
+Tanda baki sebagai Hadir|Mark the rest as Present|تحديد الباقي كحاضرين
+Kosongkan|Clear|مسح
+Tiada rekod kehadiran.|No attendance records.|لا توجد سجلات حضور.
+Tamat tahap ini|Completed this level|أتمّ هذا المستوى
+Tamat Al-Quran (khatam)|Quran completed (khatam)|ختم القرآن
+Simpan bacaan|Save reading|حفظ القراءة
+Tiada rekod pada tarikh ini.|No records on this date.|لا توجد سجلات في هذا التاريخ.
+Belum ada rekod bacaan.|No reading records yet.|لا توجد سجلات قراءة بعد.
+Ulasan Harian Guru|Teacher's daily comment|تعليق المعلّم اليومي
+Jika ada|If any|إن وجد
+Kosongkan dan simpan untuk memadam ulasan hari ini.|Clear and save to delete today's comment.|امسح ثم احفظ لحذف تعليق اليوم.
+Simpan ulasan|Save comment|حفظ التعليق
+Tiada ulasan.|No comments.|لا توجد تعليقات.
+Belum dinilai|Not yet graded|لم يُقيَّم بعد
+Mengulang|Repeat|إعادة
+Pilih ayat berhenti|Choose where the student stopped|اختر موضع التوقف
+Sejarah hafazan dan solat|Memorisation and prayer history|سجل الحفظ والصلاة
+Tiada penilaian pada tarikh ini.|No assessments on this date.|لا توجد تقييمات في هذا التاريخ.
+Belum ada penilaian.|No assessments yet.|لا توجد تقييمات بعد.
+↺ Set semula|↺ Reset|↺ إعادة تعيين
+Sahkan set semula?|Confirm reset?|تأكيد إعادة التعيين؟
+Yuran bulanan|Monthly fees|الرسوم الشهرية
+Bayaran dibuka 25hb dan perlu dijelaskan selewatnya 9hb bulan berikutnya.|Payment opens on the 25th and must be settled by the 9th of the following month.|يفتح الدفع في 25 من الشهر ويجب السداد بحلول 9 من الشهر التالي.
+Bulan yuran|Fee month|شهر الرسوم
+Bulan bil|Bill month|شهر الفاتورة
+Simpan bil|Save bill|حفظ الفاتورة
+Kemas kini bil|Update bill|تحديث الفاتورة
+Padam bil|Delete bill|حذف الفاتورة
+Bayar|Paid|مدفوع
+Belum Bayar|Unpaid|غير مدفوع
+Tunggakan|Arrears|متأخرات
+Bayar tunai|Pay cash|دفع نقدي
+Bayar pindahan|Pay by transfer|دفع بالتحويل
+Batal bayaran|Cancel payment|إلغاء الدفع
+Jana resit|Generate receipt|إنشاء إيصال
+Tunai|Cash|نقداً
+Pindahan wang|Bank transfer|تحويل مصرفي
+Ringkasan tunggakan|Arrears summary|ملخص المتأخرات
+Jana bil semua murid|Generate bills for all students|إنشاء فواتير لجميع الطلاب
+Jana bil|Generate bills|إنشاء الفواتير
+WhatsApp|WhatsApp|واتساب
+WhatsApp (pilih kenalan)|WhatsApp (choose contact)|واتساب (اختر جهة اتصال)
+Pilih bulan dan isi jumlah yuran.|Please choose a month and enter the fee amount.|يرجى اختيار الشهر وإدخال مبلغ الرسوم.
+Murid ini tiada tunggakan.|This student has no arrears.|لا توجد متأخرات على هذا الطالب.
+Resit bayaran yuran|Fee payment receipt|إيصال دفع الرسوم
+No. resit|Receipt no.|رقم الإيصال
+Yuran bulan|Fee month|شهر الرسوم
+Cara bayaran|Payment method|طريقة الدفع
+Tarikh direkodkan|Date recorded|تاريخ التسجيل
+Tidak direkodkan|Not recorded|غير مسجّل
+Resit janaan komputer, tandatangan tidak diperlukan.|Computer-generated receipt, no signature required.|إيصال صادر من الحاسوب، لا يلزم توقيع.
+Laporan bulanan|Monthly report|التقرير الشهري
+Jana laporan|Generate report|إنشاء التقرير
+Bulan laporan|Report month|شهر التقرير
+Tiada rekod.|No records.|لا توجد سجلات.
+Tiada bil bulan ini.|No bill this month.|لا توجد فاتورة هذا الشهر.
+Ulasan guru|Teacher comments|تعليقات المعلّم
+Mod gelap|Dark mode|الوضع الداكن
+Dasar privasi|Privacy policy|سياسة الخصوصية
+Maklumat murid (nama, bacaan, hafazan, kehadiran dan yuran) hanya boleh dilihat oleh guru dan waris murid berkenaan. Jangan kongsi kata laluan anda. Hubungi guru untuk membetulkan atau memadam maklumat.|Student information (name, reading, memorisation, attendance and fees) can only be seen by the teacher and the student's guardian. Do not share your password. Contact the teacher to correct or delete information.|لا يمكن الاطلاع على معلومات الطالب (الاسم والقراءة والحفظ والحضور والرسوم) إلا للمعلّم وولي أمر الطالب. لا تشارك كلمة المرور. تواصل مع المعلّم لتصحيح المعلومات أو حذفها.
+Tukar kata laluan|Change password|تغيير كلمة المرور
+Kata laluan baharu|New password|كلمة المرور الجديدة
+Taip sekali lagi|Retype|أعد الكتابة
+Simpan kata laluan|Save password|حفظ كلمة المرور
+Sekurang-kurangnya 8 aksara.|At least 8 characters.|8 أحرف على الأقل.
+Kedua-dua kata laluan tidak sama.|The two passwords do not match.|كلمتا المرور غير متطابقتين.
+Kata laluan berjaya ditukar.|Password changed successfully.|تم تغيير كلمة المرور بنجاح.
+Murid dipilih untuk laporan dan urus murid:|Student selected for reports and management:|الطالب المحدد للتقارير والإدارة:
+Urus murid: edit atau padam|Manage student: edit or delete|إدارة الطالب: تعديل أو حذف
+Telefon waris|Guardian's phone|هاتف ولي الأمر
+No. telefon waris, cth 0123456789|Guardian's phone, e.g. 0123456789|رقم هاتف ولي الأمر، مثال 0123456789
+Tahap semasa murid dikira daripada tahap mula dan rekod Iqra yang ditandakan tamat.|The current level is calculated from the starting level and the Iqra records marked as completed.|يُحسب المستوى الحالي من مستوى البداية وسجلات إقرأ المحددة كمنتهية.
+Padam murid akan memadam semua rekod bacaan, hafazan, kehadiran, yuran dan ulasannya. Tindakan ini tidak boleh dikembalikan.|Deleting a student removes all their reading, memorisation, attendance, fee and comment records. This cannot be undone.|حذف الطالب يمحو جميع سجلات قراءته وحفظه وحضوره ورسومه وتعليقاته. لا يمكن التراجع عن ذلك.
+Taip PADAM untuk sahkan|Type PADAM to confirm|اكتب PADAM للتأكيد
+Padam murid|Delete student|حذف الطالب
+Nombor telefon tidak sah.|Invalid phone number.|رقم الهاتف غير صالح.
+Nama murid tidak boleh kosong.|Student name cannot be empty.|لا يمكن ترك اسم الطالب فارغاً.
+Taip PADAM pada kotak pengesahan dahulu.|Please type PADAM in the confirmation box first.|اكتب PADAM في خانة التأكيد أولاً.
+Isi nama murid.|Please enter the student's name.|يرجى إدخال اسم الطالب.
+Isi tarikh dan muka surat yang sah.|Please enter a valid date and page.|يرجى إدخال تاريخ وصفحة صالحين.
+Gred E hanya untuk Al-Quran.|Grade E is for the Quran only.|الدرجة E للقرآن فقط.
+Eksport data (CSV)|Export data (CSV)|تصدير البيانات (CSV)
+Simpan salinan setiap bulan. Fail ini mengandungi maklumat peribadi murid, jadi simpan di tempat selamat dan jangan kongsi.|Keep a copy every month. These files contain students' personal information, so store them safely and do not share them.|احتفظ بنسخة كل شهر. تحتوي هذه الملفات على معلومات شخصية عن الطلاب، فاحفظها في مكان آمن ولا تشاركها.
+Senarai murid|Student list|قائمة الطلاب
+Bacaan Iqra dan Al-Quran|Iqra and Quran readings|قراءات إقرأ والقرآن
+Hafazan dan bacaan solat|Memorisation and prayer recitations|الحفظ وأذكار الصلاة
+Hari cuti|Holidays|أيام الإجازة
+Muat turun|Download|تنزيل
+Muat turun semua|Download all|تنزيل الكل
+Menyediakan fail…|Preparing file…|جارٍ تجهيز الملف…
+Gagal menyediakan fail. Cuba lagi.|Could not prepare the file. Please try again.|تعذّر تجهيز الملف. حاول مرة أخرى.
+Belum ada murid. Daftarkan murid pertama di tab Utama.|No students yet. Register the first student in the Home tab.|لا يوجد طلاب بعد. سجّل أول طالب في تبويب الرئيسية.
+Belum ada anak disambungkan ke akaun ini. Sila hubungi guru.|No child is linked to this account yet. Please contact the teacher.|لم يُربط أي طفل بهذا الحساب بعد. يرجى التواصل مع المعلّم.
+Seterusnya: Subuh esok|Next: Fajr tomorrow|التالي: فجر الغد
+Selamat menyambut Ramadan|Ramadan Mubarak|رمضان مبارك
+Waktu solat tidak dapat dimuatkan.|Prayer times could not be loaded.|تعذّر تحميل مواقيت الصلاة.
+Subuh|Fajr|الفجر
+Syuruk|Sunrise|الشروق
+Zohor|Dhuhr|الظهر
+Asar|Asr|العصر
+Maghrib|Maghrib|المغرب
+Isyak|Isha|العشاء
+Takbiratul ihram|Takbiratul Ihram|تكبيرة الإحرام
+Al-Fatihah|Al-Fatihah|الفاتحة
+Tahiyat akhir|Final Tashahhud|التشهد الأخير
+Selawat ke atas Nabi|Salawat upon the Prophet|الصلاة على النبي ﷺ
+Salam pertama|First Salam|التسليمة الأولى
+Bahasa|Language|اللغة
+Kebolehcapaian|Accessibility|إمكانية الوصول
+Saiz tulisan|Text size|حجم الخط
+Biasa|Normal|عادي
+Besar|Large|كبير
+Lebih besar|Extra large|كبير جداً
+Kontras tinggi|High contrast|تباين عالٍ
+Fon mudah dibaca|Easy-to-read font|خط سهل القراءة
+Pilihan ini disimpan pada peranti ini.|These settings are saved on this device.|تُحفظ هذه الإعدادات على هذا الجهاز.
+An-Nas|An-Nas|الناس
+Al-Falaq|Al-Falaq|الفلق
+Al-Ikhlas|Al-Ikhlas|الإخلاص
+Al-Masad|Al-Masad|المسد
+An-Nasr|An-Nasr|النصر
+Al-Kafirun|Al-Kafirun|الكافرون
+Al-Kawthar|Al-Kawthar|الكوثر
+Al-Ma’un|Al-Ma’un|الماعون
+Quraisy|Quraysh|قريش
+Al-Fil|Al-Fil|الفيل
+Al-Humazah|Al-Humazah|الهمزة
+Al-‘Asr|Al-‘Asr|العصر
+At-Takathur|At-Takathur|التكاثر
+Al-Qari‘ah|Al-Qari‘ah|القارعة
+Al-‘Adiyat|Al-‘Adiyat|العاديات
+Az-Zalzalah|Az-Zalzalah|الزلزلة
+Al-Bayyinah|Al-Bayyinah|البينة
+Al-Qadr|Al-Qadr|القدر
+Al-‘Alaq|Al-‘Alaq|العلق
+At-Tin|At-Tin|التين
+Asy-Syarh|Ash-Sharh|الشرح
+Ad-Dhuha|Ad-Dhuha|الضحى
+Al-Mulk|Al-Mulk|الملك
+As-Sajdah|As-Sajdah|السجدة
+Al-Insan|Al-Insan|الإنسان
+Yasin|Ya-Sin|يس
+Al-Jumu’ah|Al-Jumu’ah|الجمعة
+Ar-Rum|Ar-Rum|الروم`.split("\n").forEach(l=>{const p=l.split("|");if(p.length===3)KAMUS[p[0]]={en:p[1],ar:p[2]}});
+const POLA=[
+[/^(\d+) daripada (\d+) mendapat A$/,"$1 of $2 earned A","$1 من $2 حصلوا على A"],
+[/^(\d+) daripada (\d+) murid ditanda$/,"$1 of $2 students marked","تم تسجيل $1 من $2 طلاب"],
+[/^Ayat (\d+) daripada (\d+)$/,"Verse $1 of $2","الآية $1 من $2"],
+[/^(\d+) ayat$/,"$1 verses","$1 آية"],
+[/^(\d+) daripada (\d+) surah \(keseluruhan\)$/,"$1 of $2 surahs (overall)","$1 من $2 سورة (الإجمالي)"],
+[/^(\d+) daripada (\d+) \((\d+)%\)$/,"$1 of $2 ($3%)","$1 من $2 ($3%)"],
+[/^Tahap semasa: (.+)$/,"Current level: $1","المستوى الحالي: $1"],
+[/^Sekarang di (.+), muka surat (.+)$/,"Currently at $1, page $2","حالياً في $1، الصفحة $2"],
+[/^Sekarang di (.+)$/,"Currently at $1","حالياً في $1"],
+[/^(.+), muka surat (.+)$/,"$1, page $2","$1، الصفحة $2"],
+[/^(.+), ayat (\d+)$/,"$1, verse $2","$1، الآية $2"],
+[/^Gred ([A-E]), mengulang$/,"Grade $1, repeat","الدرجة $1، إعادة"],
+[/^Gred ([A-E])$/,"Grade $1","الدرجة $1"],
+[/^Gred (.+)$/,"Grade: $1","الدرجة: $1"],
+[/^Hadir (\d+), lewat (\d+), tidak hadir (\d+) \((\d+) rekod\)$/,"Present $1, late $2, absent $3 ($4 records)","حاضر $1، متأخر $2، غائب $3 ($4 سجلاً)"],
+[/^Hadir (\d+), lewat (\d+), tidak hadir (\d+)$/,"Present $1, late $2, absent $3","حاضر $1، متأخر $2، غائب $3"],
+[/^Hadir (\d+)$/,"Present $1","حاضر $1"],
+[/^Lewat (\d+)$/,"Late $1","متأخر $1"],
+[/^Tidak hadir (\d+)$/,"Absent $1","غائب $1"],
+[/^Cuti (\d+)$/,"Holiday $1","إجازة $1"],
+[/^Kehadiran kelas, (.+)$/,"Class attendance, $1","حضور الفصل، $1"],
+[/^Tarikh: (.+)$/,"Date: $1","التاريخ: $1"],
+[/^Mengedit rekod (.+)$/,"Editing record of $1","تعديل سجل $1"],
+[/^Laporan prestasi bulan (.+)$/,"Performance report for $1","تقرير الأداء لشهر $1"],
+[/^Ringkasan bulan (.+)$/,"Summary for $1","ملخص شهر $1"],
+[/^Hantar sebelum (.+) \(lewat\)$/,"Due $1 (overdue)","موعد التسليم $1 (متأخر)"],
+[/^Hantar sebelum (.+)$/,"Due $1","موعد التسليم $1"],
+[/^Layak, (.+)$/,"Eligible, $1","مؤهل، $1"],
+[/^Lencana \((\d+) diperoleh\)$/,"Badges ($1 earned)","الأوسمة (حصل على $1)"],
+[/^Hadir penuh (.+)$/,"Perfect attendance $1","حضور كامل $1"],
+[/^Tamat (.+) \(gred A sahaja\)$/,"Completed $1 (grade A only)","أتمّ $1 (بدرجة A فقط)"],
+[/^Tamat Iqra (\d+)$/,"Completed Iqra $1","أتمّ إقرأ $1"],
+[/^Jumlah tunggakan: (.+)$/,"Total arrears: $1","إجمالي المتأخرات: $1"],
+[/^Mula: (.+)$/,"Starts at: $1","يبدأ من: $1"],
+[/^(\d+) murid, (RM[\d.,]+)$/,"$1 students, $2","$1 طلاب، $2"],
+[/^Bulan (.+)$/,"Months: $1","الأشهر: $1"],
+[/^(\d+) murid belum ada bil bulan ini\.$/,"$1 students have no bill this month.","$1 طلاب ليس لديهم فاتورة هذا الشهر."],
+[/^Tunai (RM[\d.,]+), pindahan (RM[\d.,]+), tanpa rekod cara bayaran (RM[\d.,]+)$/,"Cash $1, transfer $2, payment method not recorded $3","نقداً $1، تحويل $2، دون تسجيل طريقة الدفع $3"],
+[/^Tunai (RM[\d.,]+), pindahan (RM[\d.,]+)$/,"Cash $1, transfer $2","نقداً $1، تحويل $2"],
+[/^Seterusnya: (.+) dalam (\d+) jam (\d+) minit$/,"Next: $1 in $2 h $3 min","التالي: $1 بعد $2 ساعة و$3 دقيقة"],
+[/^Seterusnya: (.+) dalam (\d+) minit$/,"Next: $1 in $2 min","التالي: $1 بعد $2 دقيقة"],
+[/^(\d+) hari lagi ke Ramadan 1448H \(dijangka 8 Februari 2027\)$/,"$1 days until Ramadan 1448H (expected 8 February 2027)","$1 يوماً حتى رمضان 1448هـ (المتوقع 8 فبراير 2027)"],
+[/^(\d+) bil dijana untuk (.+?), (\d+) murid sudah ada bil \(tidak diubah\)\.$/,"$1 bills created for $2, $3 students already had bills (unchanged).","تم إنشاء $1 فواتير لشهر $2، و$3 طلاب لديهم فواتير سابقة (دون تغيير)."],
+[/^(\d+) bil dijana untuk (.+?)\.$/,"$1 bills created for $2.","تم إنشاء $1 فواتير لشهر $2."],
+[/^(\d+) fail dimuat turun \((\d+) baris\)\. Jika pelayar bertanya, benarkan muat turun berbilang fail\.$/,"$1 files downloaded ($2 rows). If the browser asks, allow multiple downloads.","تم تنزيل $1 ملفات ($2 صفاً). إذا سأل المتصفح، اسمح بالتنزيلات المتعددة."],
+[/^Selesai, (\d+) baris dimuat turun\.$/,"Done, $1 rows downloaded.","تم، جرى تنزيل $1 صفاً."],
+[/^Ralat: (.*)$/,"Error: $1","خطأ: $1"],
+[/^Log masuk gagal: (.*)$/,"Login failed: $1","فشل تسجيل الدخول: $1"],
+[/^Gagal: (.*)$/,"Failed: $1","فشل: $1"],
+[/^Tarikh ini ditandakan (.+?)(?:: (.+))?\. Jika ada kelas ganti, teruskan tanda kehadiran atau batalkan cuti\.$/,"This date is marked as $1. If there is a make-up class, continue marking attendance or cancel the holiday.","هذا التاريخ محدد كـ $1. إذا كانت هناك حصة تعويضية فتابع تسجيل الحضور أو ألغِ الإجازة."],
+[/^(RM[\d.,]+): (.+) \((.+)\)$/,"$1: $2 ($3)","$1: $2 ($3)"],
+[/^(RM[\d.,]+): (.+)$/,"$1: $2","$1: $2"],
+[/^(RM[\d.,]+), (.+)$/,"$1, $2","$1، $2"],
+[/^(\d+): (.+)$/,"$1: $2","$1: $2"],
+[/^(\d{2}\/\d{2}\/\d{4}): (.+) \((.+)\)$/,"$1: $2 ($3)","$1: $2 ($3)"],
+[/^(\d{2}\/\d{2}\/\d{4}): (.+)$/,"$1: $2","$1: $2"],
+[/^telah menghafaz surah pilihan (.+) dengan gred A$/,"has memorised the selected surahs $1 with grade A","قد حفظ السور المختارة $1 بدرجة A"],
+[/^pada (.+)$/,"on $1","في $1"],
+[/^▼ Lihat semua \((\d+)\)$/,"▼ Show all ($1)","▼ عرض الكل ($1)"]
+];
+function trTxt(t){
+ if(LANG==="ms"||!t)return t;
+ const w=t.match(/^(\s*)([\s\S]*?)(\s*)$/),k=w[2];if(!k)return t;
+ let o=KAMUS[k]&&KAMUS[k][LANG];
+ if(o===undefined)for(const[re,en,ar]of POLA){const m=k.match(re);if(m){const g=m.map((x,i)=>i&&x!==undefined?trTxt(x):x);o=(LANG==="en"?en:ar).replace(/\$(\d)/g,(_,i)=>g[+i]??"");break}}
+ return o===undefined?t:w[1]+o+w[3];
+}
+function tr(h){
+ if(LANG==="ms")return h;
+ return h.replace(/(placeholder|aria-label|title)="([^"]*)"/g,(m,a,v)=>`${a}="${trTxt(v)}"`).replace(/>([^<>]+)</g,(m,t)=>">"+trTxt(t)+"<");
+}
+const msgProxy=el=>new Proxy(el,{set:(o,k,v)=>{o[k]=k==="textContent"?trTxt(v):v;return true}});
+const BLN={ms:"Januari,Februari,Mac,April,Mei,Jun,Julai,Ogos,September,Oktober,November,Disember".split(","),en:"January,February,March,April,May,June,July,August,September,October,November,December".split(","),ar:"يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر".split(",")};
+const NAMA_BLN=new Proxy([],{get:(t,k)=>BLN[LANG][k]});
+const BLH={ms:"Muharam,Safar,Rabiulawal,Rabiulakhir,Jamadilawal,Jamadilakhir,Rejab,Syaaban,Ramadan,Syawal,Zulkaedah,Zulhijah".split(","),en:"Muharram,Safar,Rabi' al-awwal,Rabi' al-thani,Jumada al-awwal,Jumada al-thani,Rajab,Sha'ban,Ramadan,Shawwal,Dhu al-Qi'dah,Dhu al-Hijjah".split(","),ar:"محرم,صفر,ربيع الأول,ربيع الآخر,جمادى الأولى,جمادى الآخرة,رجب,شعبان,رمضان,شوال,ذو القعدة,ذو الحجة".split(",")};
+const BULAN_H=new Proxy([],{get:(t,k)=>BLH[LANG][k]});
+const HARI3={ms:["Ahd","Isn","Sel","Rab","Kha","Jum","Sab"],en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],ar:["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"]};
+const HKF=()=>({ms:["H","L","T","C"],en:["P","L","A","H"],ar:["ح","م","غ","إ"]})[LANG];
+let AKS={saiz:1,kontras:false,fon:false};try{Object.assign(AKS,JSON.parse(localStorage.getItem("aks")))}catch(e){}
+function applyAks(){document.body.style.zoom=AKS.saiz>1?AKS.saiz:"";document.documentElement.classList.toggle("kontras",!!AKS.kontras);document.documentElement.classList.toggle("fon",!!AKS.fon)}
+function simpanAks(){try{localStorage.setItem("aks",JSON.stringify(AKS))}catch(e){}applyAks()}
+function tukarBhs(k){LANG=k;try{localStorage.setItem("bhs",k)}catch(e){}applyLang();paparHari="";detik();ralat("");if(masuk)papar();else borangMasuk();sorotSolat()}
+function applyLang(){
+ const d=document.documentElement;d.lang=LANG;d.dir=LANG==="ar"?"rtl":"ltr";
+ $("subtajuk").textContent=trTxt("Rekod bacaan dan hafazan anak");$("hSolat").textContent=trTxt("Waktu solat, Kuala Muda");
+ $("menu").setAttribute("aria-label",trTxt("Menu"));$("nav").setAttribute("aria-label",trTxt("Menu utama"));
+ $("skip").textContent=trTxt("Langkau ke kandungan");document.title=trTxt("Kelas Al-Quran Ar-Rayyan");
+}
+
 const today=()=>new Date().toLocaleDateString("en-CA");
 let tab="utama",emel="",sunting=null;
 try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t}catch(e){}
 let guru=false,murid=[],id=null,rec=[],nilai=[],pilih="",hadir=[],yuran=[],ulasan=[];
 const dmy=t=>t.split("-").reverse().join("/");
 const hari=()=>pilih||today();
-const nama=n=>n>6?"Al-Quran":"Iqra "+n;
+const namaMS=n=>n>6?"Al-Quran":"Iqra "+n;
+const nama=n=>LANG==="ar"?(n>6?"القرآن":"إقرأ "+n):namaMS(n);
 const tahap=m=>rec.reduce((n,r)=>r.tamat&&r.gred==="A"?Math.max(n,Math.min(r.tahap+1,7)):n,m.tahap_mula);
-const ralat=t=>$("ralat").textContent=t;
+const ralat=t=>$("ralat").textContent=trTxt(t);
 async function q(p){const{data,error}=await p;if(error){ralat("Ralat: "+error.message);throw error}return data}
-function tataLog(masuk){
- $("menu").style.display=masuk?"block":"none";
- if(!masuk){$("nav").style.display="none";document.querySelector("header").className="";$("info").style.display=""}
+let masuk=false;
+function tataLog(m){
+ masuk=m;
+ $("menu").style.display=m?"block":"none";
+ if(!m){$("nav").style.display="none";document.querySelector("header").className="";$("info").style.display=""}
 }
 function navBawah(){
- const T=[["utama","🏠","Utama"],...(guru?[["hadir","✅","Hadir"]]:[]),["bacaan","📖","Bacaan"],["hafazan","⭐","Hafazan"],["yuran","💳","Yuran"]];
- $("nav").innerHTML=`<div class="in">`+T.map(([k,i,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}"><span>${i}</span>${n}</button>`).join("")+"</div>";
+ const T=[["utama","🏠","Utama"],...(guru?[["hadir","✅","Kehadiran"]]:[]),["bacaan","📖","Bacaan"],["hafazan","⭐","Hafazan"],["yuran","💳","Yuran"]];
+ $("nav").innerHTML=tr(`<div class="in">`+T.map(([k,i,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}"${tab===k?' aria-current="page"':""}><span aria-hidden="true">${i}</span>${n}</button>`).join("")+"</div>");
  $("nav").style.display="block";
 }
 function borangMasuk(){
- $("isi").innerHTML=`<section><h2>Log masuk</h2><div class="row"><input id="em" type="email" placeholder="E-mel" autocomplete="username"></div><div class="row"><input id="kl" type="password" placeholder="Kata laluan" autocomplete="current-password"></div><div class="row"><button class="on" id="masuk">Log masuk</button></div></section>`;
+ $("isi").innerHTML=tr(`<section><h2>Log masuk</h2><div class="row"><input id="em" type="email" placeholder="E-mel" autocomplete="username"></div><div class="row"><input id="kl" type="password" placeholder="Kata laluan" autocomplete="current-password"></div><div class="row"><button class="on" id="masuk">Log masuk</button></div></section>`+bahasaBorang());
 }
 async function muat(){
  ralat("");
@@ -126,7 +500,7 @@ umum=await q(db.from("pengumuman").select("*").order("dicipta",{ascending:false}
 let kelas=[],hutang=[],umum=[],cuti=[],tugasan=[];
 function blokCuti(){
  const c=cuti.find(x=>x.tarikh===hari());
- return `<div style="margin:8px 0">`+(c?`<div class="u">Tarikh ini ditandakan ${esc(c.sebab)}${c.catatan?": "+esc(c.catatan):""}. Jika ada kelas ganti, teruskan tanda kehadiran atau batalkan cuti.</div>`:"")+`<div class="row"><select id="sebabCuti" aria-label="Jenis cuti">${["Cuti peristiwa","Cuti kelas"].map(o=>`<option${c&&c.sebab===o?" selected":""}>${o}</option>`).join("")}</select><input id="catCuti" placeholder="Catatan (jika ada)" maxlength="100" value="${c&&c.catatan?esc(c.catatan):""}"></div><div class="row"><button id="tandaCuti">${c?"Kemas kini cuti":"Tandakan cuti"}</button>${c?'<button id="batalCuti">Batalkan cuti</button>':""}</div></div>`;
+ return `<div style="margin:8px 0">`+(c?`<div class="u">Tarikh ini ditandakan ${esc(c.sebab)}${c.catatan?": "+esc(c.catatan):""}. Jika ada kelas ganti, teruskan tanda kehadiran atau batalkan cuti.</div>`:"")+`<div class="row"><select id="sebabCuti" aria-label="Jenis cuti">${["Cuti peristiwa","Cuti kelas"].map(o=>`<option value="${o}"${c&&c.sebab===o?" selected":""}>${o}</option>`).join("")}</select><input id="catCuti" placeholder="Catatan (jika ada)" maxlength="100" value="${c&&c.catatan?esc(c.catatan):""}"></div><div class="row"><button id="tandaCuti">${c?"Kemas kini cuti":"Tandakan cuti"}</button>${c?'<button id="batalCuti">Batalkan cuti</button>':""}</div></div>`;
 }
 function skrinKelas(){
  const n=kelas.length;
@@ -161,22 +535,21 @@ function ringkasanBulan(){
 const urus=m=>`<section><details><summary>Urus murid: edit atau padam</summary><div class="row"><input id="namaBaru" value="${esc(m.nama)}" aria-label="Nama murid" maxlength="120"></div><div class="row"><input id="telBaru" type="tel" inputmode="tel" value="${m.tel_waris?"0"+m.tel_waris.slice(2):""}" placeholder="No. telefon waris, cth 0123456789" aria-label="Telefon waris"></div><div class="row"><select id="tahapBaru" aria-label="Tahap mula">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===m.tahap_mula?" selected":""}>Mula: ${nama(n)}</option>`).join("")}</select><button id="simpanMurid">Simpan perubahan</button></div><p class="mute">Tahap semasa murid dikira daripada tahap mula dan rekod Iqra yang ditandakan tamat.</p><hr><p class="u">Padam murid akan memadam semua rekod bacaan, hafazan, kehadiran, yuran dan ulasannya. Tindakan ini tidak boleh dikembalikan.</p><div class="row"><input id="sahPadam" placeholder="Taip PADAM untuk sahkan" autocomplete="off"><button id="padamMurid">Padam murid</button></div></details></section>`;
 const borangKl=()=>`<section><details><summary>Tukar kata laluan</summary><div class="row"><input id="kl1" type="password" placeholder="Kata laluan baharu" autocomplete="new-password"></div><div class="row"><input id="kl2" type="password" placeholder="Taip sekali lagi" autocomplete="new-password"></div><div class="row"><button id="tukarKl">Simpan kata laluan</button></div><p id="klMesej" role="status"></p></details></section>`;
 let kalBln="";
-const NAMA_BLN="Januari,Februari,Mac,April,Mei,Jun,Julai,Ogos,September,Oktober,November,Disember".split(",");
 function kalendar(){
  if(!kalBln)kalBln=today().slice(0,7);
  const[y,mm]=kalBln.split("-").map(Number),mula=new Date(y,mm-1,1).getDay(),hb=new Date(y,mm,0).getDate(),tk={};
  hadir.filter(h=>h.tarikh.startsWith(kalBln)).forEach(h=>tk[h.tarikh]=h.status);
  const cb=cuti.filter(c=>c.tarikh.startsWith(kalBln)).sort((a,b)=>a.tarikh.localeCompare(b.tarikh));
- const K={Hadir:["kH","H"],Lewat:["kL","L"],"Tidak Hadir":["kT","T"]},kira=x=>Object.values(tk).filter(v=>v===x).length;
- let sel=["Ahd","Isn","Sel","Rab","Kha","Jum","Sab"].map(x=>`<div class="hd">${x}</div>`).join("")+"<div></div>".repeat(mula);
- for(let d=1;d<=hb;d++){const t=`${kalBln}-${String(d).padStart(2,"0")}`,k=K[tk[t]]||(cb.some(c=>c.tarikh===t)?["kC","C"]:null);
-  sel+=`<div class="${k?k[0]:""}${t===today()?" kini":""}">${d}${k?`<small>${k[1]}</small>`:""}</div>`}
- return `<section><h2>Kalendar kehadiran</h2><div class="row" style="flex-wrap:nowrap"><button data-kal="-1" aria-label="Bulan sebelum" style="flex:0 0 48px">‹</button><b style="flex:1;text-align:center">${NAMA_BLN[mm-1]} ${y}</b><button data-kal="1" aria-label="Bulan seterusnya" style="flex:0 0 48px">›</button></div><div class="kal">${sel}</div><div class="tanda"><span><i style="background:#2e8b63"></i>Hadir ${kira("Hadir")}</span><span><i style="background:#e6b422"></i>Lewat ${kira("Lewat")}</span><span><i style="background:#d64545"></i>Tidak hadir ${kira("Tidak Hadir")}</span><span><i style="background:#5b7fa6"></i>Cuti ${cb.length}</span></div>${cb.length?`<div class="mute" style="margin-top:8px">${cb.map(c=>`${dmy(c.tarikh)}: ${esc(c.sebab)}${c.catatan?" ("+esc(c.catatan)+")":""}`).join("<br>")}${cb.some(c=>tk[c.tarikh])?"<br>Kelas ganti pada hari cuti dipaparkan mengikut kehadiran.":""}</div>`:""}</section>`;
+ const HK=HKF(),K={Hadir:["kH",HK[0]],Lewat:["kL",HK[1]],"Tidak Hadir":["kT",HK[2]]},kira=x=>Object.values(tk).filter(v=>v===x).length;
+ let sel=HARI3[LANG].map(x=>`<div class="hd">${x}</div>`).join("")+"<div></div>".repeat(mula);
+ for(let d=1;d<=hb;d++){const t=`${kalBln}-${String(d).padStart(2,"0")}`,k=K[tk[t]]||(cb.some(c=>c.tarikh===t)?["kC",HK[3]]:null);
+  sel+=`<div class="${k?k[0]:""}${t===today()?" kini":""}"${k?` role="img" aria-label="${d}: ${tk[t]||"Cuti"}"`:""}>${d}${k?`<small>${k[1]}</small>`:""}</div>`}
+ return `<section><h2>Kalendar kehadiran</h2><div class="row" style="flex-wrap:nowrap"><button data-kal="-1" aria-label="Bulan sebelum" style="flex:0 0 48px">${LANG==="ar"?"›":"‹"}</button><b style="flex:1;text-align:center">${NAMA_BLN[mm-1]} ${y}</b><button data-kal="1" aria-label="Bulan seterusnya" style="flex:0 0 48px">${LANG==="ar"?"‹":"›"}</button></div><div class="kal">${sel}</div><div class="tanda"><span><i style="background:#1f7a52"></i>Hadir ${kira("Hadir")}</span><span><i style="background:#e6b422"></i>Lewat ${kira("Lewat")}</span><span><i style="background:#c0392b"></i>Tidak hadir ${kira("Tidak Hadir")}</span><span><i style="background:#456b94"></i>Cuti ${cb.length}</span></div>${cb.length?`<div class="mute" style="margin-top:8px">${cb.map(c=>`${dmy(c.tarikh)}: ${esc(c.sebab)}${c.catatan?" ("+esc(c.catatan)+")":""}`).join("<br>")}${cb.some(c=>tk[c.tarikh])?"<br>Kelas ganti pada hari cuti dipaparkan mengikut kehadiran.":""}</div>`:""}</section>`;
 }
 const pctA=(l,j)=>l.filter(x=>terkini(j,x).status==="A").length;
 function kemajuan(m){
  const t=tahap(m),sd=n=>n<t||(n===7&&rec.some(r=>r.tahap===7&&r.tamat)),a=rec[0],mk=a&&a.tahap>6?Math.max(...String(a.muka_surat).split(/\D+/).filter(Boolean).map(Number),0):0;
- const p=(tj,n,j)=>`<div class="pct"><span>${tj}</span><b>${n} daripada ${j} (${Math.round(n*100/j)}%)</b></div><progress max="${j}" value="${n}"></progress>`;
+ const p=(tj,n,j)=>`<div class="pct"><span>${tj}</span><b>${n} daripada ${j} (${Math.round(n*100/j)}%)</b></div><progress max="${j}" value="${n}" aria-label="${tj}"></progress>`;
  return `<section><h2>Kemajuan</h2><div class="mute">Perjalanan bacaan</div><div class="laluan">`+[1,2,3,4,5,6,7].map(n=>`<div class="${sd(n)?"sd":""}${n===t&&!sd(n)?" kn":""}"><i>${sd(n)?"✓":n<7?n:"📖"}</i>${n<7?"Iqra":"Quran"}</div>`).join("")+`</div>`
  +(t>6&&mk?p("Muka surat Al-Quran terkini",Math.min(mk,604),604):`<div class="mute" style="margin-top:6px">Sekarang di ${nama(t)}${a&&a.tahap===t?", muka surat "+esc(a.muka_surat):""}</div>`)
  +p("Ayat lazim (An-Nas hingga Ad-Dhuha)",pctA(SURAH.slice(0,22),"hafazan"),22)+p("Surah pilihan",pctA(SURAH.slice(22),"hafazan"),6)+p("Bacaan solat gred A",pctA(SOLAT,"solat"),SOLAT.length)+"</section>";
@@ -191,11 +564,11 @@ function sijil(){
 }
 function janaSijil(k){
  const m=murid.find(x=>x.id===id),t=layakSijil()[k];if(!m||!t)return;
- const tkh=new Date(t+"T00:00:00").toLocaleDateString("ms-MY",{day:"numeric",month:"long",year:"numeric"});
- const tajuk=k==="quran"?"Sijil Tamat Al-Quran":"Sijil Tamat Hafazan Surah Pilihan",butir=k==="quran"?"telah menamatkan bacaan Al-Quran":`telah menghafaz surah pilihan ${SURAH.slice(22).join(", ")} dengan gred A`;
+ const tkh=new Date(t+"T00:00:00").toLocaleDateString(LOC[LANG],{day:"numeric",month:"long",year:"numeric"});
+ const tajuk=k==="quran"?"Sijil Tamat Al-Quran":"Sijil Tamat Hafazan Surah Pilihan",butir=k==="quran"?"telah menamatkan bacaan Al-Quran":`telah menghafaz surah pilihan ${SURAH.slice(22).map(x=>trTxt(x)).join(", ")} dengan gred A`;
  document.getElementById("resit")?.remove();
  const d=document.createElement("section");d.id="resit";
- d.innerHTML=`<div style="max-width:960px"><div class="sijil" style="max-width:none;border:10px double #b8892b;padding:30px 24px;text-align:center;color:#111"><p lang="ms-Arab" dir="rtl" style="font:700 38px/1.6 Amiri,serif;color:#0a5446;margin:0">کلس القرءان الريان</p><p style="letter-spacing:3px;font-size:13px;margin:0 0 14px">KELAS AL-QURAN AR-RAYYAN</p><h2 style="color:#0a5446;font-size:30px;margin:6px 0 16px;text-transform:uppercase">${tajuk}</h2><p style="margin:0">Dengan ini disahkan bahawa</p><p style="font:700 30px/1.4 Amiri,serif;margin:10px 0;border-bottom:2px solid #b8892b;display:inline-block;padding:0 24px">${esc(m.nama)}</p><p style="margin:8px 0">${butir}</p><p style="margin:8px 0">pada ${tkh}</p><p style="margin:18px 0 36px">Semoga Allah memberkati usaha dan menjadikannya insan yang soleh.</p><div style="max-width:none;display:flex;justify-content:space-around"><span style="border-top:1px solid #111;padding:6px 28px 0">Guru</span><span style="border-top:1px solid #111;padding:6px 28px 0">Pengetua / Pengurus</span></div></div><button id="cetak">Cetak / Simpan PDF</button><button id="tutup">Tutup</button></div>`;
+ d.innerHTML=tr(`<div style="max-width:960px"><div class="sijil" style="max-width:none;border:10px double #b8892b;padding:30px 24px;text-align:center;color:#111"><p lang="ms-Arab" dir="rtl" style="font:700 38px/1.6 Amiri,serif;color:#0a5446;margin:0">کلس القرءان الريان</p><p style="letter-spacing:3px;font-size:13px;margin:0 0 14px">KELAS AL-QURAN AR-RAYYAN</p><h2 style="color:#0a5446;font-size:30px;margin:6px 0 16px;text-transform:uppercase">${tajuk}</h2><p style="margin:0">Dengan ini disahkan bahawa</p><p style="font:700 30px/1.4 Amiri,serif;margin:10px 0;border-bottom:2px solid #b8892b;display:inline-block;padding:0 24px">${esc(m.nama)}</p><p style="margin:8px 0">${butir}</p><p style="margin:8px 0">pada ${tkh}</p><p style="margin:18px 0 36px">Semoga Allah memberkati usaha dan menjadikannya insan yang soleh.</p><div style="max-width:none;display:flex;justify-content:space-around"><span style="border-top:1px solid #111;padding:6px 28px 0">Guru</span><span style="border-top:1px solid #111;padding:6px 28px 0">Pengetua / Pengurus</span></div></div><button id="cetak">Cetak / Simpan PDF</button><button id="tutup">Tutup</button></div>`);
  d.onclick=e=>{if(e.target.id==="cetak")window.print();if(e.target.id==="tutup")d.remove()};
  document.body.appendChild(d);
 }
@@ -206,12 +579,12 @@ function lencana(m){
  const bln={},kini=today().slice(0,7);hadir.forEach(h=>{(bln[h.tarikh.slice(0,7)]=bln[h.tarikh.slice(0,7)]||[]).push(h.status)});
  const P=Object.keys(bln).sort().reverse().filter(k=>k<kini&&bln[k].length>=4&&bln[k].every(x=>x==="Hadir")).map(k=>["📅","Hadir penuh "+NAMA_BLN[+k.slice(5)-1]+" "+k.slice(0,4),true]);
  const A=B.concat(P);
- return `<section><h2>Lencana (${A.filter(x=>x[2]).length} diperoleh)</h2><div class="lcn">`+A.map(([i,n,ok])=>`<div class="lc${ok?" ok":""}"><b>${i}</b>${n}</div>`).join("")+`</div><div class="mute" style="margin-top:8px">Hadir penuh: semua hari yang direkodkan dalam bulan itu (sekurang-kurangnya 4 hari) berstatus Hadir. Hari lewat dan hari cuti tidak dikira sebagai hadir penuh.</div></section>`+sijil();
+ return `<section><h2>Lencana (${A.filter(x=>x[2]).length} diperoleh)</h2><div class="lcn">`+A.map(([i,n,ok])=>`<div class="lc${ok?" ok":""}"><b aria-hidden="true">${i}</b>${n} <span class="sr">${ok?"(diperoleh)":"(belum diperoleh)"}</span></div>`).join("")+`</div><div class="mute" style="margin-top:8px">Hadir penuh: semua hari yang direkodkan dalam bulan itu (sekurang-kurangnya 4 hari) berstatus Hadir. Hari lewat dan hari cuti tidak dikira sebagai hadir penuh.</div></section>`+sijil();
 }
 const nmM=i=>(murid.find(x=>x.id===i)||{}).nama||i;
 const EKS=[
- ["murid","Senarai murid","murid","id",["ID","Nama","Tahap mula","Telefon waris","Didaftar"],r=>[r.id,r.nama,nama(r.tahap_mula),r.tel_waris,r.dicipta]],
- ["bacaan","Bacaan Iqra dan Al-Quran","rekod_bacaan","id",["Murid","Tarikh","Tahap","Muka surat","Gred","Tamat"],r=>[nmM(r.murid_id),r.tarikh,nama(r.tahap),r.muka_surat,r.gred,r.tamat?"Ya":""]],
+ ["murid","Senarai murid","murid","id",["ID","Nama","Tahap mula","Telefon waris","Didaftar"],r=>[r.id,r.nama,namaMS(r.tahap_mula),r.tel_waris,r.dicipta]],
+ ["bacaan","Bacaan Iqra dan Al-Quran","rekod_bacaan","id",["Murid","Tarikh","Tahap","Muka surat","Gred","Tamat"],r=>[nmM(r.murid_id),r.tarikh,namaMS(r.tahap),r.muka_surat,r.gred,r.tamat?"Ya":""]],
  ["hafazan","Hafazan dan bacaan solat","penilaian","id",["Murid","Jenis","Butiran","Status","Ayat","Tarikh"],r=>[nmM(r.murid_id),r.jenis,r.butir,r.status,r.ayat,r.tarikh]],
  ["kehadiran","Kehadiran","kehadiran","id",["Murid","Tarikh","Status"],r=>[nmM(r.murid_id),r.tarikh,r.status]],
  ["yuran","Yuran","yuran","id",["Murid","Bulan","Jumlah (RM)","Tarikh bayar","Cara bayaran"],r=>[nmM(r.murid_id),r.bulan.slice(0,7),r.jumlah,r.dibayar,r.kaedah]],
@@ -235,7 +608,7 @@ async function eksport(k){
 }
 const eksporBahagian=()=>`<section><h2>Eksport data (CSV)</h2><div class="mute">Simpan salinan setiap bulan. Fail ini mengandungi maklumat peribadi murid, jadi simpan di tempat selamat dan jangan kongsi.</div>`+EKS.map(e=>`<div class="li"><span>${e[1]}</span><button data-eks="${e[0]}">Muat turun</button></div>`).join("")+`<div class="row"><button class="on" data-eks="semua">Muat turun semua</button></div><p id="eksMesej" role="status" class="mute"></p></section>`;
 async function eksportKlik(b){
- const k=b.dataset.eks,m=$("eksMesej");b.disabled=true;m.textContent="Menyediakan fail…";
+ const k=b.dataset.eks,m=msgProxy($("eksMesej"));b.disabled=true;m.textContent="Menyediakan fail…";
  try{
   if(k==="semua"){let n=0;for(const e of EKS){n+=await eksport(e[0]);await new Promise(r=>setTimeout(r,600))}m.textContent=`${EKS.length} fail dimuat turun (${n} baris). Jika pelayar bertanya, benarkan muat turun berbilang fail.`}
   else m.textContent=`Selesai, ${await eksport(k)} baris dimuat turun.`;
@@ -252,15 +625,15 @@ async function muatDash(){
  }catch(e){dash=null}
 }
 function dashboard(){
- const[y,mm]=dashBln.split("-").map(Number),nav=`<div class="row" style="flex-wrap:nowrap"><button data-dash="-1" aria-label="Bulan sebelum" style="flex:0 0 48px">‹</button><b style="flex:1;text-align:center">${NAMA_BLN[mm-1]} ${y}</b><button data-dash="1" aria-label="Bulan seterusnya" style="flex:0 0 48px">›</button></div>`;
+ const[y,mm]=dashBln.split("-").map(Number),nav=`<div class="row" style="flex-wrap:nowrap"><button data-dash="-1" aria-label="Bulan sebelum" style="flex:0 0 48px">${LANG==="ar"?"›":"‹"}</button><b style="flex:1;text-align:center">${NAMA_BLN[mm-1]} ${y}</b><button data-dash="1" aria-label="Bulan seterusnya" style="flex:0 0 48px">${LANG==="ar"?"‹":"›"}</button></div>`;
  if(!dash||dash.b!==dashBln)return `<section><h2>Dashboard kelas</h2>${nav}<p class="mute">${dash===null?"Data belum dapat dimuatkan.":"Memuatkan…"}</p></section>`;
  const N=murid.length,dist=Array(8).fill(0);
  murid.forEach(m=>{let n=m.tahap_mula;dash.tamat.filter(r=>r.murid_id===m.id).forEach(r=>n=Math.max(n,Math.min(r.tahap+1,7)));dist[n]++});
  const jum=dash.h+dash.l+dash.t,pct=jum?Math.round((dash.h+dash.l)*100/jum):0,sum=a=>a.reduce((n,x)=>n+Number(x.jumlah),0),rm=v=>"RM"+v.toFixed(2);
  const dib=dash.yr.filter(x=>x.dibayar),belum=sum(dash.yr.filter(x=>!x.dibayar)),tg=sum(hutang.filter(x=>statusYuran(x)==="Tunggakan")),tiada=N-dash.yr.length;
  return `<section><h2>Dashboard kelas</h2>${nav}<p><b>${N}</b> murid berdaftar</p>
- <div class="mute">Murid ikut tahap</div>`+[1,2,3,4,5,6,7].map(n=>`<div class="pct"><span>${nama(n)}</span><b>${dist[n]}</b></div><progress max="${Math.max(N,1)}" value="${dist[n]}"></progress>`).join("")+`
- <div class="mute" style="margin-top:12px">Kehadiran bulan ini</div>${jum?`<div class="pct"><span>Hadir atau lewat</span><b>${pct}%</b></div><progress max="100" value="${pct}"></progress><div class="mute">Hadir ${dash.h}, lewat ${dash.l}, tidak hadir ${dash.t} (${jum} rekod)</div>`:'<p class="mute">Tiada rekod kehadiran bulan ini.</p>'}
+ <div class="mute">Murid ikut tahap</div>`+[1,2,3,4,5,6,7].map(n=>`<div class="pct"><span>${nama(n)}</span><b>${dist[n]}</b></div><progress max="${Math.max(N,1)}" value="${dist[n]}" aria-label="${nama(n)}"></progress>`).join("")+`
+ <div class="mute" style="margin-top:12px">Kehadiran bulan ini</div>${jum?`<div class="pct"><span>Hadir atau lewat</span><b>${pct}%</b></div><progress max="100" value="${pct}" aria-label="Kehadiran bulan ini"></progress><div class="mute">Hadir ${dash.h}, lewat ${dash.l}, tidak hadir ${dash.t} (${jum} rekod)</div>`:'<p class="mute">Tiada rekod kehadiran bulan ini.</p>'}
  <div class="mute" style="margin-top:12px">Yuran bulan ini</div><div class="li"><span>Dikutip</span><b class="a">${rm(sum(dib))}</b></div><div class="mute">Tunai ${rm(sum(dib.filter(x=>x.kaedah==="Tunai")))}, pindahan ${rm(sum(dib.filter(x=>x.kaedah==="Pindahan wang")))}${dib.some(x=>!x.kaedah)?`, tanpa rekod cara bayaran ${rm(sum(dib.filter(x=>!x.kaedah)))}`:""}</div><div class="li"><span>Belum dibayar bulan ini</span><b class="${belum?"u":""}">${rm(belum)}</b></div><div class="li"><span>Jumlah tunggakan keseluruhan</span><b class="${tg?"u":"a"}">${rm(tg)}</b></div>${tiada>0?`<div class="mute">${tiada} murid belum ada bil bulan ini.</div>`:""}</section>`;
 }
 function bahagianTugasan(){
@@ -288,10 +661,10 @@ const AYAT=[6,5,4,5,3,6,3,7,4,5,9,3,8,11,11,8,8,5,19,8,8,11,30,30,31,83,11,60];
 const terkini=(j,x)=>nilai.find(n=>n.jenis===j&&n.butir===x)||{};
 function senarai(list,jenis,tajuk,off=0){
  const n=list.filter(x=>terkini(jenis,x).status==="A").length;
- return `<section><h2>${tajuk}</h2><div>${n} daripada ${list.length} mendapat A</div><progress max="${list.length}" value="${n}"></progress>`+list.map((x,i)=>{const d=terkini(jenis,x),v=d.status||"Belum dinilai",jum=jenis==="hafazan"?AYAT[off+i]:0;
+ return `<section><h2>${tajuk}</h2><div>${n} daripada ${list.length} mendapat A</div><progress max="${list.length}" value="${n}" aria-label="${tajuk}"></progress>`+list.map((x,i)=>{const d=terkini(jenis,x),v=d.status||"Belum dinilai",jum=jenis==="hafazan"?AYAT[off+i]:0;
  let h=`<div class="li"><span>${x}${jum?`<br><span class="mute">${d.ayat?"Ayat "+d.ayat+" daripada "+jum:jum+" ayat"}</span>`:""}</span>`;
  if(!guru)return h+`<span class="${v==="A"?"a":v==="Mengulang"?"u":"mute"}">${v}</span></div>`;
- h+=`<select data-jenis="${jenis}" data-butir="${x}" aria-label="Gred ${x}">`+["Belum dinilai","A","Mengulang"].map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")+"</select>";
+ h+=`<select data-jenis="${jenis}" data-butir="${x}" aria-label="Gred ${x}">`+["Belum dinilai","A","Mengulang"].map(o=>`<option value="${o}"${o===v?" selected":""}>${o}</option>`).join("")+"</select>";
  if(jum)h+=`<details><summary>Pilih ayat berhenti</summary><div class="ayat">${Array.from({length:jum},(_,k)=>`<button data-ayat="${k+1}" data-surah="${x}" class="${d.ayat===k+1?"on":""}">${k+1}</button>`).join("")}</div></details>`;
  return h+"</div>"}).join("")+"</section>";
 }
@@ -310,7 +683,7 @@ function lipat(){
   const L=sec.querySelectorAll(".li");if(L.length<=5)return;
   const k=sec.querySelector("h2").textContent,o=dibuka.has(k);
   L.forEach((l,i)=>l.style.display=!o&&i>=5?"none":"");
-  const b=document.createElement("button");b.dataset.lipat=k;b.textContent=o?"▲ Tutup":`▼ Lihat semua (${L.length})`;b.style.width="100%";sec.appendChild(b);
+  const b=document.createElement("button");b.dataset.lipat=k;b.textContent=trTxt(o?"▲ Tutup":`▼ Lihat semua (${L.length})`);b.setAttribute("aria-expanded",String(o));b.style.width="100%";sec.appendChild(b);
  });
 }
 const pilihan=(tarikh=true)=>`<div class="row"><select id="murid" aria-label="Pilih murid">${murid.map(x=>`<option value="${x.id}"${x.id===id?" selected":""}>${esc(x.nama)}</option>`).join("")}</select></div>`+(tarikh?`<div class="row"><label for="cari">Pilih tarikh</label><input id="cari" type="date" value="${pilih}"><button id="semua">Semua tarikh</button></div>`:"");
@@ -324,6 +697,8 @@ function bacaanSection(t){
 }
 const gelapOn=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
 const kadProfil=()=>`<section><h2>${guru?"Guru":"Waris"}</h2><div>${esc(emel)}</div><div class="mute">Kelas Al-Quran Ar-Rayyan</div></section>`;
+const bahasaBorang=()=>`<section><h2>Bahasa</h2><div class="row" role="group" aria-label="Bahasa">${[["ms","Bahasa Melayu"],["en","English"],["ar","العربية"]].map(([k,n])=>`<button data-bhs="${k}" class="${LANG===k?"on":""}" aria-pressed="${LANG===k}"${k==="ar"?' lang="ar"':""}>${n}</button>`).join("")}</div></section>`;
+const aksesBorang=()=>`<section><h2>Kebolehcapaian</h2><div class="mute">Saiz tulisan</div><div class="row" role="group" aria-label="Saiz tulisan">${[[1,"Biasa"],[1.15,"Besar"],[1.3,"Lebih besar"]].map(([v,n])=>`<button data-saiz="${v}" class="${AKS.saiz===v?"on":""}" aria-pressed="${AKS.saiz===v}">${n}</button>`).join("")}</div><label class="li" style="border:0"><span>Kontras tinggi</span><input type="checkbox" id="kontras" ${AKS.kontras?"checked":""} style="flex:none;width:28px;min-height:28px"></label><label class="li" style="border:0"><span>Fon mudah dibaca</span><input type="checkbox" id="fonMudah" ${AKS.fon?"checked":""} style="flex:none;width:28px;min-height:28px"></label><p class="mute">Pilihan ini disimpan pada peranti ini.</p></section>`;
 const tetapan=()=>`<section><label class="li" style="border:0"><span>Mod gelap</span><input type="checkbox" id="gelap" ${gelapOn()?"checked":""} style="flex:none;width:28px;min-height:28px"></label></section>`;
 const privasi=()=>`<section><details><summary>Dasar privasi</summary><p>Maklumat murid (nama, bacaan, hafazan, kehadiran dan yuran) hanya boleh dilihat oleh guru dan waris murid berkenaan. Jangan kongsi kata laluan anda. Hubungi guru untuk membetulkan atau memadam maklumat.</p></details></section>`;
 function papar(){
@@ -338,24 +713,24 @@ function papar(){
  else if(tab==="bacaan")h=m?pilihan()+(guru?bahagianTugasan()+kemajuan(m)+lencana(m):"")+bacaanSection(t)+bahagianUlasan():tanpa;
  else if(tab==="hafazan")h=m?pilihan()+senarai(SURAH.slice(0,22),"hafazan","Ayat lazim (An-Nas hingga Ad-Dhuha)")+senarai(SURAH.slice(22),"hafazan","Surah pilihan",22)+senarai(SOLAT,"solat","Bacaan solat")+sejarah():tanpa;
  else if(tab==="yuran")h=(guru?ringkasanYuran():"")+(m?pilihan(false)+bahagianYuran():(guru?"":tanpa));
- else if(tab==="lagi")h=kadProfil()+tetapan()+(m?`<p class="mute">Murid dipilih untuk laporan dan urus murid:</p>`+pilihan(false)+laporanBorang():"")+borangKl()+(guru&&m?urus(m):"")+(guru?eksporBahagian():"")+privasi()+`<div class="row"><button id="keluar">Log keluar</button></div>`;
- $("isi").innerHTML=h;
+ else if(tab==="lagi")h=kadProfil()+tetapan()+bahasaBorang()+aksesBorang()+(m?`<p class="mute">Murid dipilih untuk laporan dan urus murid:</p>`+pilihan(false)+laporanBorang():"")+borangKl()+(guru&&m?urus(m):"")+(guru?eksporBahagian():"")+privasi()+`<div class="row"><button id="keluar">Log keluar</button></div>`;
+ $("isi").innerHTML=tr(h);
  lipat();
 }
 const laporanBorang=()=>`<section><h2>Laporan bulanan</h2><div class="row"><input id="laporanBln" type="month" value="${hari().slice(0,7)}" aria-label="Bulan laporan"><button id="cetakLaporan">Jana laporan</button></div></section>`;
 function janaLaporan(b){
  const m=murid.find(x=>x.id===id);if(!m)return;
  const mula=x=>x.tarikh.startsWith(b),ik=x=>hadir.filter(h=>mula(h)&&h.status===x).length,R=rec.filter(mula).slice().reverse(),N=nilai.filter(mula).slice().reverse(),U=ulasan.filter(mula).slice().reverse(),Y=yuran.find(y=>y.bulan.startsWith(b));
- const jadual=(kepala,baris)=>baris.length?`<table style="width:100%;border-collapse:collapse"><tr>${kepala.map(k=>`<th style="text-align:left;border-bottom:1px solid #999;padding:3px">${k}</th>`).join("")}</tr>${baris.map(x=>`<tr>${x.map(c=>`<td style="border-bottom:1px solid #ddd;padding:3px">${c}</td>`).join("")}</tr>`).join("")}</table>`:"<p>Tiada rekod.</p>";
+ const jadual=(kepala,baris)=>baris.length?`<table style="width:100%;border-collapse:collapse"><tr>${kepala.map(k=>`<th style="text-align:start;border-bottom:1px solid #999;padding:3px">${k}</th>`).join("")}</tr>${baris.map(x=>`<tr>${x.map(c=>`<td style="border-bottom:1px solid #ddd;padding:3px">${c}</td>`).join("")}</tr>`).join("")}</table>`:"<p>Tiada rekod.</p>";
  document.getElementById("resit")?.remove();
  const d=document.createElement("section");d.id="resit";
- d.innerHTML=`<div style="max-width:720px"><h2 style="color:#111;margin:0">Kelas Al-Quran Ar-Rayyan</h2><p style="margin:4px 0">Laporan prestasi bulan ${b.slice(5)}/${b.slice(0,4)}<br><b>${esc(m.nama)}</b></p>
+ d.innerHTML=tr(`<div style="max-width:720px"><h2 style="color:#111;margin:0">Kelas Al-Quran Ar-Rayyan</h2><p style="margin:4px 0">Laporan prestasi bulan ${b.slice(5)}/${b.slice(0,4)}<br><b>${esc(m.nama)}</b></p>
  <h3>Kehadiran</h3><p>Hadir ${ik("Hadir")}, lewat ${ik("Lewat")}, tidak hadir ${ik("Tidak Hadir")}</p>
  <h3>Bacaan</h3>${jadual(["Tarikh","Tahap","Muka surat","Gred"],R.map(r=>[dmy(r.tarikh),nama(r.tahap),esc(r.muka_surat),r.gred]))}
  <h3>Hafazan dan bacaan solat</h3>${jadual(["Tarikh","Butiran","Status"],N.map(n=>[dmy(n.tarikh),esc(n.butir)+(n.ayat?", ayat "+n.ayat:""),n.status]))}
  <h3>Yuran</h3><p>${Y?`RM${Number(Y.jumlah).toFixed(2)}: ${statusYuran(Y)}${Y.kaedah?" ("+Y.kaedah+")":""}`:"Tiada bil bulan ini."}</p>
  <h3>Ulasan guru</h3>${U.length?U.map(u=>`<p><b>${dmy(u.tarikh)}</b> ${esc(u.teks)}</p>`).join(""):"<p>Tiada ulasan.</p>"}
- <button id="cetak">Cetak / Simpan PDF</button><button id="tutup">Tutup</button></div>`;
+ <button id="cetak">Cetak / Simpan PDF</button><button id="tutup">Tutup</button></div>`);
  d.onclick=e=>{if(e.target.id==="cetak")window.print();if(e.target.id==="tutup")d.remove()};
  document.body.appendChild(d);
 }
@@ -363,25 +738,27 @@ function janaResit(n){
  const y=yuran.find(x=>String(x.id)===n),m=murid.find(x=>x.id===id);if(!y||!y.dibayar)return;
  const d=document.createElement("section");d.id="resit";
  const baris=[["No. resit","RR-"+String(y.id).padStart(5,"0")],["Nama murid",esc(m.nama)],["Yuran bulan",y.bulan.slice(5,7)+"/"+y.bulan.slice(0,4)],["Jumlah","RM"+Number(y.jumlah).toFixed(2)],["Cara bayaran",y.kaedah||"Tidak direkodkan"],["Tarikh direkodkan",dmy(y.dibayar)]];
- d.innerHTML=`<div><h2 style="color:#111">Kelas Al-Quran Ar-Rayyan</h2><p>Resit bayaran yuran</p><table>${baris.map(b=>`<tr><td>${b[0]}</td><td><b>${b[1]}</b></td></tr>`).join("")}</table><p>Resit janaan komputer, tandatangan tidak diperlukan.</p><button id="cetak">Cetak / Simpan PDF</button><button id="tutup">Tutup</button></div>`;
+ d.innerHTML=tr(`<div><h2 style="color:#111">Kelas Al-Quran Ar-Rayyan</h2><p>Resit bayaran yuran</p><table>${baris.map(b=>`<tr><td>${b[0]}</td><td><b>${b[1]}</b></td></tr>`).join("")}</table><p>Resit janaan komputer, tandatangan tidak diperlukan.</p><button id="cetak">Cetak / Simpan PDF</button><button id="tutup">Tutup</button></div>`);
  d.onclick=e=>{if(e.target.id==="cetak")window.print();if(e.target.id==="tutup")d.remove()};
  document.body.appendChild(d);
 }
 $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
- if(b.dataset.padam&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
- if(b.dataset.hdp&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
- if(b.dataset.tgp&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
- if(b.dataset.padamum&&b.textContent==="Padam"){b.textContent="Sahkan padam";return}
- if(b.dataset.padambil&&b.textContent==="Padam bil"){b.textContent="Sahkan padam";return}
- if(b.dataset.set&&b.textContent!=="Sahkan set semula?"){b.textContent="Sahkan set semula?";return}
+ if(b.dataset.padam&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
+ if(b.dataset.hdp&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
+ if(b.dataset.tgp&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
+ if(b.dataset.padamum&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
+ if(b.dataset.padambil&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
+ if(b.dataset.set&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan set semula?");return}
  if(b.dataset.dash){const[y,mm]=dashBln.split("-").map(Number),d=new Date(y,mm-1+(+b.dataset.dash),1);dashBln=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");dash=undefined;papar();await muatDash();return papar()}
  if(b.dataset.kal){const[y,mm]=(kalBln||today().slice(0,7)).split("-").map(Number),d=new Date(y,mm-1+(+b.dataset.kal),1);kalBln=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");return papar()}
  if(b.dataset.lipat){const k=b.dataset.lipat;dibuka.has(k)?dibuka.delete(k):dibuka.add(k);return papar()}
  if(b.dataset.wa)return hantarWA(b.dataset.wa);
  if(b.dataset.eks)return eksportKlik(b);
+ if(b.dataset.bhs)return tukarBhs(b.dataset.bhs);
+ if(b.dataset.saiz){AKS.saiz=+b.dataset.saiz;simpanAks();return papar()}
  if(b.dataset.sijil)return janaSijil(b.dataset.sijil);
  if(b.dataset.resit)return janaResit(b.dataset.resit);
- if(b.id==="tukarKl"){const a=$("kl1").value,m=$("klMesej");
+ if(b.id==="tukarKl"){const a=$("kl1").value,m=msgProxy($("klMesej"));
   if(a.length<8)return m.textContent="Sekurang-kurangnya 8 aksara.";
   if(a!==$("kl2").value)return m.textContent="Kedua-dua kata laluan tidak sama.";
   const{error}=await db.auth.updateUser({password:a});m.textContent=error?"Gagal: "+error.message:"Kata laluan berjaya ditukar.";
@@ -435,17 +812,20 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
 };
 $("isi").onchange=async e=>{const s=e.target;
  try{
+  if(s.id==="kontras"){AKS.kontras=s.checked;simpanAks();return}
+  if(s.id==="fonMudah"){AKS.fon=s.checked;simpanAks();return}
   if(s.id==="gelap"){const v=s.checked?"dark":"light";document.documentElement.dataset.theme=v;try{localStorage.setItem("tema",v)}catch(e){}return}
   if(s.id==="cari"){pilih=s.value;await muat()}
   else if(s.id==="murid"){id=+s.value;sunting=null;await muat()}
   else if(s.dataset.jenis)await simpanNilai(s.dataset.jenis,s.dataset.butir,{status:s.value});
  }catch(x){}
 };
-$("nav").onclick=async e=>{const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;sunting=null;if(guru&&tab==="utama"&&(!dash||dash.b!==dashBln)){papar();await muatDash()}papar();window.scrollTo(0,0)};
+$("isi").onkeydown=e=>{if(e.key==="Enter"&&e.target.id==="kl"){const b=$("masuk");if(b)b.click()}};
+$("nav").onclick=async e=>{const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;sunting=null;$("siar").textContent=b.lastChild.textContent;if(guru&&tab==="utama"&&(!dash||dash.b!==dashBln)){papar();await muatDash()}papar();window.scrollTo(0,0)};
 $("menu").onclick=()=>{tab="lagi";papar();window.scrollTo(0,0)};
+applyAks();applyLang();
 muat().catch(()=>{});
 
-const BULAN_H="Muharam,Safar,Rabiulawal,Rabiulakhir,Jamadilawal,Jamadilakhir,Rejab,Syaaban,Ramadan,Syawal,Zulkaedah,Zulhijah".split(",");
 const tz="Asia/Kuala_Lumpur",RAMADAN="2027-02-08";
 let jadual=null,kunci="",paparHari="";
 const tarikhMY=()=>new Date().toLocaleDateString("en-CA",{timeZone:tz});
@@ -457,7 +837,7 @@ async function ambilSolat(t){
 }
 let hariIni=null;
 function sorotSolat(){
- const el=$("seterusnya");document.querySelectorAll(".sl").forEach(d=>d.className="sl");
+ const el=msgProxy($("seterusnya"));document.querySelectorAll(".sl").forEach(d=>d.className="sl");
  if(!hariIni){el.textContent="";return}
  const p=hariIni,s=Date.now()/1e3,W=[["fajr","Subuh"],["dhuhr","Zohor"],["asr","Asar"],["maghrib","Maghrib"],["isha","Isyak"]];
  let kini=null;W.forEach(([k])=>{if(s>=p[k])kini=k});if(s>=p.syuruk&&s<p.dhuhr)kini=null;
@@ -469,18 +849,18 @@ function sorotSolat(){
 function paparSolat(t){
  const p=jadual&&jadual.prayers.find(x=>x.day===+t.slice(8));
  hariIni=p||null;
- if(!p){$("solat").textContent="Waktu solat tidak dapat dimuatkan.";$("hijri").textContent="";return}
- const[hy,hm,hd]=p.hijri.split("-");$("hijri").textContent=`${+hd} ${BULAN_H[+hm-1]} ${hy}H`;
- $("solat").innerHTML=[["Subuh","fajr"],["Syuruk","syuruk"],["Zohor","dhuhr"],["Asar","asr"],["Maghrib","maghrib"],["Isyak","isha"]].map(([n,k])=>`<div class="sl" data-k="${k}"><span class="mute">${n}</span><br><b>${new Date(p[k]*1000).toLocaleTimeString("ms-MY",{timeZone:tz,hour:"numeric",minute:"2-digit"})}</b></div>`).join("");
+ if(!p){$("solat").textContent=trTxt("Waktu solat tidak dapat dimuatkan.");$("hijri").textContent="";return}
+ const[hy,hm,hd]=p.hijri.split("-");$("hijri").textContent=`${+hd} ${BULAN_H[+hm-1]} ${hy}${LANG==="ar"?"هـ":"H"}`;
+ $("solat").innerHTML=tr([["Subuh","fajr"],["Syuruk","syuruk"],["Zohor","dhuhr"],["Asar","asr"],["Maghrib","maghrib"],["Isyak","isha"]].map(([n,k])=>`<div class="sl" data-k="${k}"><span class="mute">${n}</span><br><b>${new Date(p[k]*1000).toLocaleTimeString(LOC[LANG],{timeZone:tz,hour:"numeric",minute:"2-digit"})}</b></div>`).join(""));
 }
 async function detik(){
  const now=new Date(),t=tarikhMY();
- $("jam").textContent=now.toLocaleTimeString("ms-MY",{timeZone:tz});
+ $("jam").textContent=now.toLocaleTimeString(LOC[LANG],{timeZone:tz});
  if(t.slice(0,7)!==kunci){kunci=t.slice(0,7);await ambilSolat(t)}
  if(t!==paparHari){paparHari=t;
-  $("masihi").textContent=now.toLocaleDateString("ms-MY",{timeZone:tz,weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("masihi").textContent=now.toLocaleDateString(LOC[LANG],{timeZone:tz,weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const n=Math.round((Date.parse(RAMADAN)-Date.parse(t))/864e5);
-  $("kira").textContent=n>0?`${n} hari lagi ke Ramadan 1448H (dijangka 8 Februari 2027)`:n>-30?"Selamat menyambut Ramadan":"";
+  $("kira").textContent=trTxt(n>0?`${n} hari lagi ke Ramadan 1448H (dijangka 8 Februari 2027)`:n>-30?"Selamat menyambut Ramadan":"");
   paparSolat(t);
  }
 }
