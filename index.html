@@ -364,6 +364,8 @@ Bil bulanan, status bayaran dan resit yang boleh dicetak.|Monthly bills, payment
 Lebih seorang anak? Pilih nama anak pada kotak Pilih murid.|More than one child? Choose the child in the Choose student box.|أكثر من طفل؟ اختر اسم الطفل من خانة اختر الطالب.
 Tekan ☰ di penjuru atas untuk tukar bahasa, saiz tulisan, kata laluan dan laporan bulanan.|Tap ☰ at the top corner to change language, text size, password and to get the monthly report.|اضغط ☰ في الزاوية العلوية لتغيير اللغة وحجم الخط وكلمة المرور والحصول على التقرير الشهري.
 Mula|Get started|ابدأ
+Tambah guru|Add a teacher|إضافة معلّم
+Padam guru|Delete teacher|حذف المعلّم
 Dasar Privasi dan Persetujuan|Privacy Policy and Consent|سياسة الخصوصية والموافقة
 Saya telah membaca Dasar Privasi ini dan bersetuju data anak saya diproses untuk tujuan yang dinyatakan.|I have read this Privacy Policy and agree that my child's data is processed for the stated purposes.|لقد قرأت سياسة الخصوصية هذه وأوافق على معالجة بيانات طفلي للأغراض المذكورة.
 Setuju dan teruskan|Agree and continue|أوافق وأتابع
@@ -452,6 +454,7 @@ const POLA=[
 [/^Jumlah tunggakan: (.+)$/,"Total arrears: $1","إجمالي المتأخرات: $1"],
 [/^Mula: (.+)$/,"Starts at: $1","يبدأ من: $1"],
 [/^(\d+) daripada (\d+) waris telah bersetuju \(dasar versi (\d+)\)$/,"$1 of $2 guardians have agreed (policy version $3)","وافق $1 من $2 من أولياء الأمور (إصدار السياسة $3)"],
+[/^Guru (\d+)$/,"Teacher $1","المعلّم $1"],
 [/^(\d+) murid, (RM[\d.,]+)$/,"$1 students, $2","$1 طلاب، $2"],
 [/^Bulan (.+)$/,"Months: $1","الأشهر: $1"],
 [/^(\d+) murid belum ada bil bulan ini\.$/,"$1 students have no bill this month.","$1 طلاب ليس لديهم فاتورة هذا الشهر."],
@@ -562,7 +565,7 @@ if(guru&&tab==="utama")await muatDash();
 umum=await q(db.from("pengumuman").select("*").order("dicipta",{ascending:false}).limit(20));
  cuti=await q(db.from("cuti_kelas").select("*").order("tarikh",{ascending:false}));
  tugasan=await q(db.from("tugasan").select("*").order("dicipta",{ascending:false}).limit(100));
- info=await q(db.from("maklumat_kelas").select("*").eq("id",1).maybeSingle());
+ info=(await q(db.from("maklumat_kelas").select("*").order("id")))||[];
  if(!guru)setuju=(await q(db.from("persetujuan").select("versi").eq("waris_id",uid)))||[];
  else{rowsS=(await q(db.from("persetujuan").select("waris_id,versi").eq("versi",VERSI_DASAR)))||[];wmAll=(await q(db.from("waris_murid").select("waris_id,murid_id")))||[]}
  const ambil=(t,k)=>id?q(db.from(t).select("*").eq("murid_id",id).order(k,{ascending:false})):[];
@@ -610,13 +613,13 @@ ar:{t:"سياسة الخصوصية لفصل الريان لتعليم القرآ
 ["تغيير السياسة","إذا تغيّرت هذه السياسة تغييراً جوهرياً فسيُطلب منك الموافقة مرة أخرى."]]}
 };
 const dasarHtml=()=>{const d=DASAR[LANG];return `<h3>${d.t}</h3><p class="mute">${d.k}</p>`+d.p.map(([h,t],i)=>`<h4>${i+1}. ${h}</h4><p>${t}</p>`).join("")};
-let uid="",info=null,setuju=[],rowsS=[],wmAll=[];
+let uid="",info=[],setuju=[],rowsS=[],wmAll=[];
 const hubungiBahagian=()=>{
- const i=info||{},ada=i.nama_guru||i.telefon||i.waktu;
- if(!ada&&!guru)return "";
- const tel=i.telefon?"0"+i.telefon.slice(2):"";
- return `<section><h2>Hubungi guru</h2>`+(ada?`${i.nama_guru?`<div><b>${esc(i.nama_guru)}</b></div>`:""}${i.telefon?`<div class="li"><span>Telefon<br><a href="tel:+${i.telefon}">${tel}</a></span><a href="https://wa.me/${i.telefon}" target="_blank" rel="noopener">WhatsApp</a></div>`:""}${i.waktu?`<div class="li"><span>Waktu urusan<br>${esc(i.waktu)}</span></div>`:""}`:"")
- +(guru?`<div class="row"><input id="hbNama" placeholder="Nama guru" value="${esc(i.nama_guru||"")}" maxlength="80"></div><div class="row"><input id="hbTel" type="tel" inputmode="tel" placeholder="Telefon" value="${esc(tel)}"></div><div class="row"><input id="hbWaktu" placeholder="Waktu urusan, cth Isnin hingga Khamis, 8 pagi hingga 5 petang" value="${esc(i.waktu||"")}" maxlength="120"></div><div class="row"><button class="on" id="simpanInfo">Simpan maklumat</button></div>`:"")+"</section>";
+ const A=info||[],L=A.filter(x=>x.nama_guru||x.telefon||x.waktu);
+ if(!L.length&&!guru)return "";
+ const kad=i=>{const tel=i.telefon?"0"+i.telefon.slice(2):"";return `<div style="margin-top:8px">${i.nama_guru?`<div><b>${esc(i.nama_guru)}</b></div>`:""}${i.telefon?`<div class="li"><span>Telefon<br><a href="tel:+${i.telefon}">${tel}</a></span><a href="https://wa.me/${i.telefon}" target="_blank" rel="noopener">WhatsApp</a></div>`:""}${i.waktu?`<div class="li"><span>Waktu urusan<br>${esc(i.waktu)}</span></div>`:""}</div>`};
+ const borang=(i,n)=>{const k=i.id||0,tel=i.telefon?"0"+i.telefon.slice(2):"";return `<details><summary>${i.id?(i.nama_guru?esc(i.nama_guru):"Guru "+n):"Tambah guru"}</summary><div class="row"><input id="hbNama${k}" placeholder="Nama guru" value="${esc(i.nama_guru||"")}" maxlength="80"></div><div class="row"><input id="hbTel${k}" type="tel" inputmode="tel" placeholder="Telefon" value="${esc(tel)}"></div><div class="row"><input id="hbWaktu${k}" placeholder="Waktu urusan, cth Isnin hingga Khamis, 8 pagi hingga 5 petang" value="${esc(i.waktu||"")}" maxlength="120"></div><div class="row"><button class="on" data-hbs="${k}">Simpan maklumat</button>${i.id?`<button data-hbp="${k}">Padam guru</button>`:""}</div></details>`};
+ return `<section><h2>Hubungi guru</h2>${L.map(kad).join("")}`+(guru?A.map((i,n)=>borang(i,n+1)).join("")+(A.length<10?borang({},0):""):"")+"</section>";
 };
 function persetujuanGuru(){
  const W=[...new Set(wmAll.map(x=>x.waris_id))],S=new Set(rowsS.map(x=>x.waris_id)),n=W.filter(w=>S.has(w)).length,belum=[...new Set(wmAll.filter(x=>!S.has(x.waris_id)).map(x=>x.murid_id))].map(m=>nmM(m));
@@ -625,7 +628,7 @@ function persetujuanGuru(){
 function tunjukSetuju(){
  if(document.getElementById("setuju"))return;
  const d=document.createElement("div");d.id="setuju";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","setujuTajuk");
- const hub=info&&(info.nama_guru||info.telefon)?`<p class="mute">${esc(info.nama_guru||"")} ${info.telefon?"0"+info.telefon.slice(2):""}</p>`:"";
+ const hub=(info||[]).filter(x=>x.nama_guru||x.telefon).length?`<p class="mute">${info.filter(x=>x.nama_guru||x.telefon).map(x=>esc(x.nama_guru||"")+" "+(x.telefon?"0"+x.telefon.slice(2):"")).join(" · ")}</p>`:"";
  d.innerHTML=tr(`<div class="kad"><h2 id="setujuTajuk">Dasar Privasi dan Persetujuan</h2><div class="dasar" tabindex="0" role="region" aria-label="Dasar privasi">${dasarHtml()}</div>${hub}<label class="li" style="border:0"><input type="checkbox" id="cbSetuju" style="flex:none;width:28px;min-height:28px"><span>Saya telah membaca Dasar Privasi ini dan bersetuju data anak saya diproses untuk tujuan yang dinyatakan.</span></label><p id="msgSetuju" class="u" role="alert"></p><div class="row"><button class="on" id="btnSetuju">Setuju dan teruskan</button><button id="btnKeluarS">Log keluar</button></div></div>`);
  const msg=t=>{d.querySelector("#msgSetuju").textContent=trTxt(t)};
  d.onclick=async e=>{const k=e.target.id;
@@ -896,6 +899,7 @@ function janaResit(n){
 $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  if(b.dataset.padam&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
  if(b.dataset.hdp&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
+ if(b.dataset.hbp&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
  if(b.dataset.tgp&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
  if(b.dataset.padamum&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
  if(b.dataset.padambil&&!b.dataset.cf){b.dataset.cf="1";b.textContent=trTxt("Sahkan padam");return}
@@ -958,8 +962,10 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
    await q(db.from("rekod_bacaan").update({tarikh:$("tk").value,tahap:tp,muka_surat:ms,gred:gd,tamat:!!$("tm").checked&&(gd==="A"||tp>6)}).eq("id",sunting.id));sunting=null}
   else if(b.dataset.hdp)await q(db.from("kehadiran").delete().eq("id",b.dataset.hdp));
   else if(b.dataset.kosong)await q(db.from("kehadiran").delete().eq("murid_id",+b.dataset.kosong).eq("tarikh",hari()));
-  else if(b.id==="simpanInfo"){let t=$("hbTel").value.replace(/\D/g,"");if(t){if(t.startsWith("0"))t="6"+t;if(!/^60\d{8,11}$/.test(t))return ralat("Nombor telefon tidak sah.")}
-   await q(db.from("maklumat_kelas").upsert({id:1,nama_guru:$("hbNama").value.trim()||null,telefon:t||null,waktu:$("hbWaktu").value.trim()||null},{onConflict:"id"}))}
+  else if(b.dataset.hbs!==undefined){const k=+b.dataset.hbs;let t=$("hbTel"+k).value.replace(/\D/g,"");if(t){if(t.startsWith("0"))t="6"+t;if(!/^60\d{8,11}$/.test(t))return ralat("Nombor telefon tidak sah.")}
+   const idb=k>0?k:Math.max(0,...info.map(x=>x.id))+1;
+   await q(db.from("maklumat_kelas").upsert({id:idb,nama_guru:$("hbNama"+k).value.trim()||null,telefon:t||null,waktu:$("hbWaktu"+k).value.trim()||null},{onConflict:"id"}))}
+  else if(b.dataset.hbp)await q(db.from("maklumat_kelas").delete().eq("id",+b.dataset.hbp))
   else if(b.id==="simpanUl"){const t=$("ul").value.trim(),k={murid_id:id,tarikh:hari()};await q(t?db.from("ulasan").upsert({...k,teks:t},{onConflict:"murid_id,tarikh"}):db.from("ulasan").delete().match(k))}
   else if(b.dataset.padam)await q(db.from("rekod_bacaan").delete().eq("id",b.dataset.padam));
   await muat();
