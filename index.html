@@ -76,10 +76,11 @@ main{padding-bottom:104px}
 .kontras:focus-visible,.kontras :focus-visible{outline:4px solid #ff0}
 @media print{body{zoom:1!important}}
 footer#hakcipta{text-align:center;color:var(--mute);font-size:13px;margin:20px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
-#sambut{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
-#sambut .kad{background:var(--card);color:var(--ink);border-top:6px solid #d9ae4a;border-radius:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+#sambut,#setuju{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
+#sambut .kad,#setuju .kad{background:var(--card);color:var(--ink);border-top:6px solid #d9ae4a;border-radius:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:20px}
 #sambut ul{list-style:none;margin:12px 0;padding:0}#sambut li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}#sambut li>span{font-size:26px}
-@media print{#sambut{display:none!important}}
+@media print{#sambut,#setuju{display:none!important}}
+.dasar{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:10px 0}.dasar h3{margin:8px 0 0}.dasar h4{margin:12px 0 2px;color:var(--main)}.dasar p{margin:2px 0}
 #ticker{margin:0 0 10px}
 .tkrRow{display:flex;gap:6px;align-items:stretch}
 .tkr{flex:1;display:flex;align-items:center;gap:8px;overflow:hidden;text-align:start;min-width:0}
@@ -363,6 +364,20 @@ Bil bulanan, status bayaran dan resit yang boleh dicetak.|Monthly bills, payment
 Lebih seorang anak? Pilih nama anak pada kotak Pilih murid.|More than one child? Choose the child in the Choose student box.|أكثر من طفل؟ اختر اسم الطفل من خانة اختر الطالب.
 Tekan ☰ di penjuru atas untuk tukar bahasa, saiz tulisan, kata laluan dan laporan bulanan.|Tap ☰ at the top corner to change language, text size, password and to get the monthly report.|اضغط ☰ في الزاوية العلوية لتغيير اللغة وحجم الخط وكلمة المرور والحصول على التقرير الشهري.
 Mula|Get started|ابدأ
+Dasar Privasi dan Persetujuan|Privacy Policy and Consent|سياسة الخصوصية والموافقة
+Saya telah membaca Dasar Privasi ini dan bersetuju data anak saya diproses untuk tujuan yang dinyatakan.|I have read this Privacy Policy and agree that my child's data is processed for the stated purposes.|لقد قرأت سياسة الخصوصية هذه وأوافق على معالجة بيانات طفلي للأغراض المذكورة.
+Setuju dan teruskan|Agree and continue|أوافق وأتابع
+Sila tandakan kotak persetujuan dahulu.|Please tick the consent box first.|يرجى تحديد خانة الموافقة أولاً.
+Gagal merekod persetujuan. Cuba lagi.|Could not record your consent. Please try again.|تعذّر تسجيل موافقتك. حاول مرة أخرى.
+Hubungi guru|Contact the teacher|تواصل مع المعلّم
+Nama guru|Teacher's name|اسم المعلّم
+Telefon|Phone|الهاتف
+Waktu urusan|Office hours|أوقات التواصل
+Waktu urusan, cth Isnin hingga Khamis, 8 pagi hingga 5 petang|Office hours, e.g. Monday to Thursday, 8 am to 5 pm|أوقات التواصل، مثال: من الإثنين إلى الخميس، 8 صباحاً إلى 5 مساءً
+Simpan maklumat|Save details|حفظ المعلومات
+Persetujuan waris|Guardian consent|موافقة أولياء الأمور
+Murid yang warisnya belum bersetuju:|Students whose guardians have not yet agreed:|الطلاب الذين لم يوافق أولياء أمورهم بعد:
+Semua waris telah bersetuju.|All guardians have agreed.|وافق جميع أولياء الأمور.
 TERKINI|LATEST|جديد
 HOT|HOT|هام
 Pengumuman, tekan untuk buka senarai|Announcements, tap to open the list|الإعلانات، اضغط لفتح القائمة
@@ -436,6 +451,7 @@ const POLA=[
 [/^Tamat Iqra (\d+)$/,"Completed Iqra $1","أتمّ إقرأ $1"],
 [/^Jumlah tunggakan: (.+)$/,"Total arrears: $1","إجمالي المتأخرات: $1"],
 [/^Mula: (.+)$/,"Starts at: $1","يبدأ من: $1"],
+[/^(\d+) daripada (\d+) waris telah bersetuju \(dasar versi (\d+)\)$/,"$1 of $2 guardians have agreed (policy version $3)","وافق $1 من $2 من أولياء الأمور (إصدار السياسة $3)"],
 [/^(\d+) murid, (RM[\d.,]+)$/,"$1 students, $2","$1 طلاب، $2"],
 [/^Bulan (.+)$/,"Months: $1","الأشهر: $1"],
 [/^(\d+) murid belum ada bil bulan ini\.$/,"$1 students have no bill this month.","$1 طلاب ليس لديهم فاتورة هذا الشهر."],
@@ -528,13 +544,13 @@ function navBawah(){
 }
 function borangMasuk(){
  paparTicker();
- $("isi").innerHTML=tr(`<section><h2>Log masuk</h2><div class="row"><input id="em" type="email" placeholder="E-mel" autocomplete="username"></div><div class="row"><input id="kl" type="password" placeholder="Kata laluan" autocomplete="current-password"></div><div class="row"><button class="on" id="masuk">Log masuk</button></div></section>`+bahasaBorang());
+ $("isi").innerHTML=tr(`<section><h2>Log masuk</h2><div class="row"><input id="em" type="email" placeholder="E-mel" autocomplete="username"></div><div class="row"><input id="kl" type="password" placeholder="Kata laluan" autocomplete="current-password"></div><div class="row"><button class="on" id="masuk">Log masuk</button></div></section>`+bahasaBorang()+privasi());
 }
 async function muat(){
  ralat("");
  const{data:{session}}=await db.auth.getSession();
  if(!session){tataLog(false);await muatUmumAwam();return borangMasuk()}
- emel=session.user.email;
+ emel=session.user.email;uid=session.user.id;
  const p=await q(db.from("profil").select("peranan").eq("id",session.user.id).maybeSingle());
  if(!p){await db.auth.signOut();tataLog(false);borangMasuk();return ralat("Akaun ini belum diberi peranan.")}
  guru=p.peranan==="guru";
@@ -546,14 +562,81 @@ if(guru&&tab==="utama")await muatDash();
 umum=await q(db.from("pengumuman").select("*").order("dicipta",{ascending:false}).limit(20));
  cuti=await q(db.from("cuti_kelas").select("*").order("tarikh",{ascending:false}));
  tugasan=await q(db.from("tugasan").select("*").order("dicipta",{ascending:false}).limit(100));
+ info=await q(db.from("maklumat_kelas").select("*").eq("id",1).maybeSingle());
+ if(!guru)setuju=(await q(db.from("persetujuan").select("versi").eq("waris_id",uid)))||[];
+ else{rowsS=(await q(db.from("persetujuan").select("waris_id,versi").eq("versi",VERSI_DASAR)))||[];wmAll=(await q(db.from("waris_murid").select("waris_id,murid_id")))||[]}
  const ambil=(t,k)=>id?q(db.from(t).select("*").eq("murid_id",id).order(k,{ascending:false})):[];
  [hadir,yuran,ulasan]=await Promise.all([ambil("kehadiran","tarikh"),ambil("yuran","bulan"),ambil("ulasan","tarikh")]);
  if(guru)[kelas,hutang]=await Promise.all([q(db.from("kehadiran").select("*").eq("tarikh",hari())),q(db.from("yuran").select("*").is("dibayar",null).order("bulan"))]);
  papar();
- if(!guru)tunjukSambut(false);
+ if(!guru){if(setuju.some(x=>x.versi===VERSI_DASAR))tunjukSambut(false);else tunjukSetuju()}
 }
 let kelas=[],hutang=[],umum=[],cuti=[],tugasan=[];
 let tkrBuka=false,jeda=false,tkrSig="";
+const VERSI_DASAR=1;
+const DASAR={
+ms:{t:"Dasar Privasi Kelas Al-Quran Ar-Rayyan",k:"Dikemas kini: Disember 2026",p:[
+["Pengendali data","Kelas Al-Quran Ar-Rayyan (“Kelas”) menguruskan data dalam aplikasi ini. Soalan atau permintaan boleh disampaikan kepada guru melalui bahagian Hubungi guru dalam menu ☰."],
+["Data yang dikumpul","Nama murid; tahap, muka surat dan gred bacaan; hafazan surah dan bacaan solat; kehadiran; yuran dan status bayaran; ulasan serta tugasan guru; e-mel waris untuk akaun; dan nombor telefon waris jika diberikan."],
+["Tujuan","Merekod dan melaporkan kemajuan murid kepada waris, menguruskan yuran dan resit, menghantar pengumuman dan peringatan, serta menjana laporan dan sijil."],
+["Siapa boleh melihat","Guru boleh melihat semua rekod. Waris hanya boleh melihat rekod anak sendiri. Pengumuman yang ditandakan untuk semua boleh dilihat oleh sesiapa yang membuka laman sebelum log masuk, dan tidak sepatutnya mengandungi data murid."],
+["Perkongsian","Data tidak dijual dan tidak dikongsi dengan pihak ketiga, kecuali penyedia perkhidmatan teknikal yang diperlukan untuk menjalankan aplikasi ini atau jika dikehendaki oleh undang-undang."],
+["Penyimpanan dan keselamatan","Data disimpan pada perkhidmatan awan (pangkalan data Supabase) dan laman dihoskan di GitHub Pages. Pelayan mungkin berada di luar Malaysia. Akses dikawal dengan akaun dan kata laluan, dan setiap waris hanya dapat melihat anak sendiri. Jangan kongsi kata laluan anda."],
+["Tempoh simpanan","Data disimpan selagi murid berdaftar di Kelas. Selepas murid berhenti, data dipadam atas permintaan waris."],
+["Hak waris","Anda boleh meminta untuk melihat, membetulkan atau memadam data anak anda, serta menarik balik persetujuan ini, dengan menghubungi guru. Menarik balik persetujuan bermakna akaun tidak dapat digunakan lagi."],
+["Penyimpanan pada peranti","Aplikasi menyimpan sesi log masuk dan pilihan anda (bahasa, tema, saiz tulisan) pada peranti anda. Tiada penjejakan iklan."],
+["Perubahan dasar","Jika dasar ini dikemas kini dengan perubahan penting, anda akan diminta bersetuju semula."]]},
+en:{t:"Ar-Rayyan Quran Class Privacy Policy",k:"Last updated: December 2026",p:[
+["Data controller","Ar-Rayyan Quran Class (the “Class”) manages the data in this app. Questions or requests can be sent to the teacher through the Contact the teacher section in the ☰ menu."],
+["Data we collect","Student name; reading level, page and grade; surah memorisation and prayer recitations; attendance; fees and payment status; teacher comments and homework; guardian email for the account; and guardian phone number if provided."],
+["Purpose","To record and report students’ progress to guardians, manage fees and receipts, send announcements and reminders, and generate reports and certificates."],
+["Who can see it","The teacher can see all records. A guardian can only see their own child’s records. Announcements marked for everyone can be seen by anyone who opens the site before logging in, and should not contain student data."],
+["Sharing","Data is not sold and is not shared with third parties, except technical service providers needed to run this app or where required by law."],
+["Storage and security","Data is stored on a cloud service (Supabase database) and the site is hosted on GitHub Pages. Servers may be located outside Malaysia. Access is controlled by accounts and passwords, and each guardian can only see their own child. Do not share your password."],
+["Retention","Data is kept while the student is enrolled in the Class. After a student leaves, data is deleted on the guardian’s request."],
+["Your rights","You may ask to see, correct or delete your child’s data, and withdraw this consent, by contacting the teacher. Withdrawing consent means the account can no longer be used."],
+["Storage on your device","The app stores your login session and preferences (language, theme, text size) on your device. There is no advertising tracking."],
+["Changes to this policy","If this policy changes significantly, you will be asked to agree again."]]},
+ar:{t:"سياسة الخصوصية لفصل الريان لتعليم القرآن",k:"آخر تحديث: ديسمبر 2026",p:[
+["المسؤول عن البيانات","يدير فصل الريان لتعليم القرآن («الفصل») البيانات في هذا التطبيق. يمكن إرسال الأسئلة أو الطلبات إلى المعلّم عبر قسم «تواصل مع المعلّم» في القائمة ☰."],
+["البيانات التي نجمعها","اسم الطالب؛ مستوى القراءة والصفحة والدرجة؛ حفظ السور وأذكار الصلاة؛ الحضور؛ الرسوم وحالة الدفع؛ تعليقات المعلّم والواجبات؛ البريد الإلكتروني لولي الأمر للحساب؛ ورقم هاتف ولي الأمر إن قدّمه."],
+["الغرض","تسجيل تقدّم الطلاب وإبلاغ أولياء الأمور به، وإدارة الرسوم والإيصالات، وإرسال الإعلانات والتذكيرات، وإنشاء التقارير والشهادات."],
+["من يمكنه الاطلاع","يستطيع المعلّم رؤية جميع السجلات. ولا يستطيع ولي الأمر إلا رؤية سجلات طفله. الإعلانات المحددة للجميع يمكن لأي شخص يفتح الموقع رؤيتها قبل تسجيل الدخول، ولا ينبغي أن تحتوي على بيانات الطلاب."],
+["المشاركة","لا تُباع البيانات ولا تُشارك مع أطراف ثالثة، إلا مزوّدي الخدمات التقنية اللازمين لتشغيل هذا التطبيق أو عند اشتراط القانون."],
+["التخزين والأمان","تُخزَّن البيانات على خدمة سحابية (قاعدة بيانات Supabase) ويُستضاف الموقع على GitHub Pages. قد تقع الخوادم خارج ماليزيا. يُتحكَّم بالوصول عبر الحسابات وكلمات المرور، ولا يرى كل ولي أمر إلا طفله. لا تشارك كلمة المرور."],
+["مدة الاحتفاظ","تُحفظ البيانات ما دام الطالب مسجلاً في الفصل. بعد مغادرة الطالب تُحذف البيانات بناءً على طلب ولي الأمر."],
+["حقوقك","يمكنك طلب الاطلاع على بيانات طفلك أو تصحيحها أو حذفها، وسحب هذه الموافقة، بالتواصل مع المعلّم. سحب الموافقة يعني تعذّر استخدام الحساب."],
+["التخزين على جهازك","يخزّن التطبيق جلسة تسجيل الدخول وتفضيلاتك (اللغة والمظهر وحجم الخط) على جهازك. لا يوجد تتبّع إعلاني."],
+["تغيير السياسة","إذا تغيّرت هذه السياسة تغييراً جوهرياً فسيُطلب منك الموافقة مرة أخرى."]]}
+};
+const dasarHtml=()=>{const d=DASAR[LANG];return `<h3>${d.t}</h3><p class="mute">${d.k}</p>`+d.p.map(([h,t],i)=>`<h4>${i+1}. ${h}</h4><p>${t}</p>`).join("")};
+let uid="",info=null,setuju=[],rowsS=[],wmAll=[];
+const hubungiBahagian=()=>{
+ const i=info||{},ada=i.nama_guru||i.telefon||i.waktu;
+ if(!ada&&!guru)return "";
+ const tel=i.telefon?"0"+i.telefon.slice(2):"";
+ return `<section><h2>Hubungi guru</h2>`+(ada?`${i.nama_guru?`<div><b>${esc(i.nama_guru)}</b></div>`:""}${i.telefon?`<div class="li"><span>Telefon<br><a href="tel:+${i.telefon}">${tel}</a></span><a href="https://wa.me/${i.telefon}" target="_blank" rel="noopener">WhatsApp</a></div>`:""}${i.waktu?`<div class="li"><span>Waktu urusan<br>${esc(i.waktu)}</span></div>`:""}`:"")
+ +(guru?`<div class="row"><input id="hbNama" placeholder="Nama guru" value="${esc(i.nama_guru||"")}" maxlength="80"></div><div class="row"><input id="hbTel" type="tel" inputmode="tel" placeholder="Telefon" value="${esc(tel)}"></div><div class="row"><input id="hbWaktu" placeholder="Waktu urusan, cth Isnin hingga Khamis, 8 pagi hingga 5 petang" value="${esc(i.waktu||"")}" maxlength="120"></div><div class="row"><button class="on" id="simpanInfo">Simpan maklumat</button></div>`:"")+"</section>";
+};
+function persetujuanGuru(){
+ const W=[...new Set(wmAll.map(x=>x.waris_id))],S=new Set(rowsS.map(x=>x.waris_id)),n=W.filter(w=>S.has(w)).length,belum=[...new Set(wmAll.filter(x=>!S.has(x.waris_id)).map(x=>x.murid_id))].map(m=>nmM(m));
+ return `<section><h2>Persetujuan waris</h2><div>${n} daripada ${W.length} waris telah bersetuju (dasar versi ${VERSI_DASAR})</div>`+(belum.length?`<div class="mute" style="margin-top:6px">Murid yang warisnya belum bersetuju:</div><div>${belum.map(x=>esc(x)).join(", ")}</div>`:(W.length?`<div class="a">Semua waris telah bersetuju.</div>`:""))+"</section>";
+}
+function tunjukSetuju(){
+ if(document.getElementById("setuju"))return;
+ const d=document.createElement("div");d.id="setuju";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","setujuTajuk");
+ const hub=info&&(info.nama_guru||info.telefon)?`<p class="mute">${esc(info.nama_guru||"")} ${info.telefon?"0"+info.telefon.slice(2):""}</p>`:"";
+ d.innerHTML=tr(`<div class="kad"><h2 id="setujuTajuk">Dasar Privasi dan Persetujuan</h2><div class="dasar" tabindex="0" role="region" aria-label="Dasar privasi">${dasarHtml()}</div>${hub}<label class="li" style="border:0"><input type="checkbox" id="cbSetuju" style="flex:none;width:28px;min-height:28px"><span>Saya telah membaca Dasar Privasi ini dan bersetuju data anak saya diproses untuk tujuan yang dinyatakan.</span></label><p id="msgSetuju" class="u" role="alert"></p><div class="row"><button class="on" id="btnSetuju">Setuju dan teruskan</button><button id="btnKeluarS">Log keluar</button></div></div>`);
+ const msg=t=>{d.querySelector("#msgSetuju").textContent=trTxt(t)};
+ d.onclick=async e=>{const k=e.target.id;
+  if(k==="btnKeluarS"){d.remove();await db.auth.signOut();id=null;tab="utama";return muat()}
+  if(k==="btnSetuju"){if(!d.querySelector("#cbSetuju").checked)return msg("Sila tandakan kotak persetujuan dahulu.");
+   const{error}=await db.from("persetujuan").insert({waris_id:uid,versi:VERSI_DASAR});
+   if(error&&error.code!=="23505")return msg("Gagal merekod persetujuan. Cuba lagi.");
+   setuju.push({versi:VERSI_DASAR});d.remove();tunjukSambut(false)}};
+ document.body.appendChild(d);const c=d.querySelector("#cbSetuju");if(c&&c.focus)c.focus();
+}
+
 const baru=u=>(Date.now()-new Date(u.dicipta).getTime())<7*864e5;
 const labelU=u=>u.hot?'<span class="chip hot">HOT</span>':(baru(u)?'<span class="chip baru">TERKINI</span>':"");
 const urutUmum=()=>umum.slice().sort((a,b)=>(b.hot?1:0)-(a.hot?1:0)||b.dicipta.localeCompare(a.dicipta));
@@ -768,7 +851,7 @@ const kadProfil=()=>`<section><h2>${guru?"Guru":"Waris"}</h2><div>${esc(emel)}</
 const bahasaBorang=()=>`<section><h2>Bahasa</h2><div class="row" role="group" aria-label="Bahasa">${[["ms","Bahasa Melayu"],["en","English"],["ar","العربية"]].map(([k,n])=>`<button data-bhs="${k}" class="${LANG===k?"on":""}" aria-pressed="${LANG===k}"${k==="ar"?' lang="ar"':""}>${n}</button>`).join("")}</div></section>`;
 const aksesBorang=()=>`<section><h2>Kebolehcapaian</h2><div class="mute">Saiz tulisan</div><div class="row" role="group" aria-label="Saiz tulisan">${[[1,"Biasa"],[1.15,"Besar"],[1.3,"Lebih besar"]].map(([v,n])=>`<button data-saiz="${v}" class="${AKS.saiz===v?"on":""}" aria-pressed="${AKS.saiz===v}">${n}</button>`).join("")}</div><label class="li" style="border:0"><span>Kontras tinggi</span><input type="checkbox" id="kontras" ${AKS.kontras?"checked":""} style="flex:none;width:28px;min-height:28px"></label><label class="li" style="border:0"><span>Fon mudah dibaca</span><input type="checkbox" id="fonMudah" ${AKS.fon?"checked":""} style="flex:none;width:28px;min-height:28px"></label><p class="mute">Pilihan ini disimpan pada peranti ini.</p></section>`;
 const tetapan=()=>`<section><label class="li" style="border:0"><span>Mod gelap</span><input type="checkbox" id="gelap" ${gelapOn()?"checked":""} style="flex:none;width:28px;min-height:28px"></label></section>`;
-const privasi=()=>`<section><details><summary>Dasar privasi</summary><p>Maklumat murid (nama, bacaan, hafazan, kehadiran dan yuran) hanya boleh dilihat oleh guru dan waris murid berkenaan. Jangan kongsi kata laluan anda. Hubungi guru untuk membetulkan atau memadam maklumat.</p></details></section>`;
+const privasi=()=>`<section><details><summary>Dasar privasi</summary>${dasarHtml()}</details></section>`;
 function papar(){
  const m=murid.find(x=>x.id===id),t=m?tahap(m):0;
  tataLog(true);navBawah();paparTicker();
@@ -781,7 +864,7 @@ function papar(){
  else if(tab==="bacaan")h=m?pilihan()+(guru?bahagianTugasan()+kemajuan(m)+lencana(m):"")+bacaanSection(t)+bahagianUlasan():tanpa;
  else if(tab==="hafazan")h=m?pilihan()+senarai(SURAH.slice(0,22),"hafazan","Ayat lazim (An-Nas hingga Ad-Dhuha)")+senarai(SURAH.slice(22),"hafazan","Surah pilihan",22)+senarai(SOLAT,"solat","Bacaan solat")+sejarah():tanpa;
  else if(tab==="yuran")h=(guru?ringkasanYuran():"")+(m?pilihan(false)+bahagianYuran():(guru?"":tanpa));
- else if(tab==="lagi")h=kadProfil()+tetapan()+bahasaBorang()+aksesBorang()+(m?`<p class="mute">Murid dipilih untuk laporan dan urus murid:</p>`+pilihan(false)+laporanBorang():"")+borangKl()+(guru&&m?urus(m):"")+(guru?eksporBahagian():"")+privasi()+(guru?"":`<div class="row"><button data-panduan="1">Panduan penggunaan</button></div>`)+`<div class="row"><button id="keluar">Log keluar</button></div>`;
+ else if(tab==="lagi")h=kadProfil()+hubungiBahagian()+tetapan()+bahasaBorang()+aksesBorang()+(m?`<p class="mute">Murid dipilih untuk laporan dan urus murid:</p>`+pilihan(false)+laporanBorang():"")+borangKl()+(guru&&m?urus(m):"")+(guru?persetujuanGuru()+eksporBahagian():"")+privasi()+(guru?"":`<div class="row"><button data-panduan="1">Panduan penggunaan</button></div>`)+`<div class="row"><button id="keluar">Log keluar</button></div>`;
  $("isi").innerHTML=tr(h);
  lipat();
 }
@@ -875,6 +958,8 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
    await q(db.from("rekod_bacaan").update({tarikh:$("tk").value,tahap:tp,muka_surat:ms,gred:gd,tamat:!!$("tm").checked&&(gd==="A"||tp>6)}).eq("id",sunting.id));sunting=null}
   else if(b.dataset.hdp)await q(db.from("kehadiran").delete().eq("id",b.dataset.hdp));
   else if(b.dataset.kosong)await q(db.from("kehadiran").delete().eq("murid_id",+b.dataset.kosong).eq("tarikh",hari()));
+  else if(b.id==="simpanInfo"){let t=$("hbTel").value.replace(/\D/g,"");if(t){if(t.startsWith("0"))t="6"+t;if(!/^60\d{8,11}$/.test(t))return ralat("Nombor telefon tidak sah.")}
+   await q(db.from("maklumat_kelas").upsert({id:1,nama_guru:$("hbNama").value.trim()||null,telefon:t||null,waktu:$("hbWaktu").value.trim()||null},{onConflict:"id"}))}
   else if(b.id==="simpanUl"){const t=$("ul").value.trim(),k={murid_id:id,tarikh:hari()};await q(t?db.from("ulasan").upsert({...k,teks:t},{onConflict:"murid_id,tarikh"}):db.from("ulasan").delete().match(k))}
   else if(b.dataset.padam)await q(db.from("rekod_bacaan").delete().eq("id",b.dataset.padam));
   await muat();
