@@ -76,10 +76,10 @@ main{padding-bottom:104px}
 .kontras:focus-visible,.kontras :focus-visible{outline:4px solid #ff0}
 @media print{body{zoom:1!important}}
 footer#hakcipta{text-align:center;color:var(--mute);font-size:13px;margin:20px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
-#sambut,#setuju{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
-#sambut .kad,#setuju .kad{background:var(--card);color:var(--ink);border-top:6px solid #d9ae4a;border-radius:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+#sambut,#setuju,#idle{position:fixed;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
+#sambut .kad,#setuju .kad,#idle .kad{background:var(--card);color:var(--ink);border-top:6px solid #d9ae4a;border-radius:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:20px}
 #sambut ul{list-style:none;margin:12px 0;padding:0}#sambut li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}#sambut li>span{font-size:26px}
-@media print{#sambut,#setuju{display:none!important}}
+@media print{#sambut,#setuju,#idle{display:none!important}}
 .dasar{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:10px 0}.dasar h3{margin:8px 0 0}.dasar h4{margin:12px 0 2px;color:var(--main)}.dasar p{margin:2px 0}
 #ticker{margin:0 0 10px}
 .tkrRow{display:flex;gap:6px;align-items:stretch}
@@ -364,6 +364,11 @@ Bil bulanan, status bayaran dan resit yang boleh dicetak.|Monthly bills, payment
 Lebih seorang anak? Pilih nama anak pada kotak Pilih murid.|More than one child? Choose the child in the Choose student box.|أكثر من طفل؟ اختر اسم الطفل من خانة اختر الطالب.
 Tekan ☰ di penjuru atas untuk tukar bahasa, saiz tulisan, kata laluan dan laporan bulanan.|Tap ☰ at the top corner to change language, text size, password and to get the monthly report.|اضغط ☰ في الزاوية العلوية لتغيير اللغة وحجم الخط وكلمة المرور والحصول على التقرير الشهري.
 Mula|Get started|ابدأ
+Sesi akan tamat kerana tiada aktiviti.|Your session will end due to inactivity.|ستنتهي جلستك بسبب عدم النشاط.
+Kekal log masuk|Stay logged in|ابقَ مسجّلاً
+Log keluar sekarang|Log out now|تسجيل الخروج الآن
+Anda telah dilog keluar secara automatik kerana tiada aktiviti.|You were logged out automatically due to inactivity.|تم تسجيل خروجك تلقائياً بسبب عدم النشاط.
+Sesi anda telah tamat kerana tiada aktiviti. Sila log masuk semula.|Your session expired due to inactivity. Please log in again.|انتهت جلستك بسبب عدم النشاط. يرجى تسجيل الدخول مرة أخرى.
 Tambah guru|Add a teacher|إضافة معلّم
 Padam guru|Delete teacher|حذف المعلّم
 Dasar Privasi dan Persetujuan|Privacy Policy and Consent|سياسة الخصوصية والموافقة
@@ -454,6 +459,7 @@ const POLA=[
 [/^Jumlah tunggakan: (.+)$/,"Total arrears: $1","إجمالي المتأخرات: $1"],
 [/^Mula: (.+)$/,"Starts at: $1","يبدأ من: $1"],
 [/^(\d+) daripada (\d+) waris telah bersetuju \(dasar versi (\d+)\)$/,"$1 of $2 guardians have agreed (policy version $3)","وافق $1 من $2 من أولياء الأمور (إصدار السياسة $3)"],
+[/^Anda akan dilog keluar dalam (\d+) saat\.$/,"You will be logged out in $1 seconds.","سيتم تسجيل خروجك خلال $1 ثانية."],
 [/^Guru (\d+)$/,"Teacher $1","المعلّم $1"],
 [/^(\d+) murid, (RM[\d.,]+)$/,"$1 students, $2","$1 طلاب، $2"],
 [/^Bulan (.+)$/,"Months: $1","الأشهر: $1"],
@@ -515,6 +521,32 @@ function tunjukSambut(paksa){
  document.body.appendChild(d);
  const b=d.querySelector("#mulaSambut");if(b&&b.focus)b.focus();
 }
+const IDLE={guru:20,waris:10},AMARAN_S=60;
+let akhirAktif=Date.now(),idleDlg=null;
+const batasIdle=()=>(guru?IDLE.guru:IDLE.waris)*60000;
+const aktifTerakhir=()=>{let t=akhirAktif;try{t=Math.max(t,+localStorage.getItem("aktif")||0)}catch(e){}return t};
+function tandaAktif(){if(!masuk||idleDlg)return;const n=Date.now();if(n-akhirAktif<1000)return;akhirAktif=n;try{localStorage.setItem("aktif",String(n))}catch(e){}}
+function buangAktif(){try{localStorage.removeItem("aktif")}catch(e){}}
+async function logoutAuto(){
+ if(idleDlg){clearInterval(idleDlg.t);idleDlg.d.remove();idleDlg=null}
+ ["sambut","setuju","resit"].forEach(x=>{const e=document.getElementById(x);if(e&&e.remove)e.remove()});
+ buangAktif();try{await db.auth.signOut()}catch(e){}
+ id=null;tab="utama";sunting=null;await muat();ralat("Anda telah dilog keluar secara automatik kerana tiada aktiviti.");
+}
+function tunjukAmaran(baki){
+ if(idleDlg)return;
+ const d=document.createElement("div");d.id="idle";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","idleT");
+ d.innerHTML=tr(`<div class="kad"><h2 id="idleT">Sesi akan tamat kerana tiada aktiviti.</h2><p id="idleS">Anda akan dilog keluar dalam ${baki} saat.</p><div class="row"><button class="on" id="idleKekal">Kekal log masuk</button><button id="idleKeluar">Log keluar sekarang</button></div></div>`);
+ const t=setInterval(()=>{baki--;const p=d.querySelector("#idleS");if(p)p.textContent=trTxt(`Anda akan dilog keluar dalam ${Math.max(baki,0)} saat.`);if(baki<=0)logoutAuto()},1000);
+ idleDlg={d,t};
+ d.onclick=e=>{if(e.target.id==="idleKekal"){clearInterval(t);d.remove();idleDlg=null;tandaAktif()}else if(e.target.id==="idleKeluar")logoutAuto()};
+ document.body.appendChild(d);const b=d.querySelector("#idleKekal");if(b&&b.focus)b.focus();
+}
+function semakIdle(){
+ if(!masuk||idleDlg)return;
+ const idle=Date.now()-aktifTerakhir(),lim=batasIdle();
+ if(idle>=lim)logoutAuto();else if(idle>=lim-AMARAN_S*1000)tunjukAmaran(Math.max(1,Math.ceil((lim-idle)/1000)));
+}
 function tukarBhs(k){LANG=k;try{localStorage.setItem("bhs",k)}catch(e){}applyLang();paparHari="";detik();ralat("");if(masuk)papar();else borangMasuk();sorotSolat()}
 function applyLang(){
  const d=document.documentElement;d.lang=LANG;d.dir=LANG==="ar"?"rtl":"ltr";
@@ -557,6 +589,9 @@ async function muat(){
  const p=await q(db.from("profil").select("peranan").eq("id",session.user.id).maybeSingle());
  if(!p){await db.auth.signOut();tataLog(false);borangMasuk();return ralat("Akaun ini belum diberi peranan.")}
  guru=p.peranan==="guru";
+ if(!masuk){let la=0;try{la=+localStorage.getItem("aktif")||0}catch(e){}
+  if(la&&Date.now()-la>batasIdle()){buangAktif();await db.auth.signOut();tataLog(false);await muatUmumAwam();borangMasuk();ralat("Sesi anda telah tamat kerana tiada aktiviti. Sila log masuk semula.");return}
+  akhirAktif=Date.now();try{localStorage.setItem("aktif",String(akhirAktif))}catch(e){}}
  murid=await q(db.from("murid").select("*").order("nama"));
  if(!murid.some(m=>m.id===id))id=murid[0]?murid[0].id:null;
  rec=id?await q(db.from("rekod_bacaan").select("*").eq("murid_id",id).order("tarikh",{ascending:false}).order("id",{ascending:false})):[];
@@ -584,7 +619,7 @@ ms:{t:"Dasar Privasi Kelas Al-Quran Ar-Rayyan",k:"Dikemas kini: Disember 2026",p
 ["Tujuan","Merekod dan melaporkan kemajuan murid kepada waris, menguruskan yuran dan resit, menghantar pengumuman dan peringatan, serta menjana laporan dan sijil."],
 ["Siapa boleh melihat","Guru boleh melihat semua rekod. Waris hanya boleh melihat rekod anak sendiri. Pengumuman yang ditandakan untuk semua boleh dilihat oleh sesiapa yang membuka laman sebelum log masuk, dan tidak sepatutnya mengandungi data murid."],
 ["Perkongsian","Data tidak dijual dan tidak dikongsi dengan pihak ketiga, kecuali penyedia perkhidmatan teknikal yang diperlukan untuk menjalankan aplikasi ini atau jika dikehendaki oleh undang-undang."],
-["Penyimpanan dan keselamatan","Data disimpan pada perkhidmatan awan (pangkalan data Supabase) dan laman dihoskan di GitHub Pages. Pelayan mungkin berada di luar Malaysia. Akses dikawal dengan akaun dan kata laluan, dan setiap waris hanya dapat melihat anak sendiri. Jangan kongsi kata laluan anda."],
+["Penyimpanan dan keselamatan","Data disimpan pada perkhidmatan awan (pangkalan data Supabase) dan laman dihoskan di GitHub Pages. Pelayan mungkin berada di luar Malaysia. Akses dikawal dengan akaun dan kata laluan, dan setiap waris hanya dapat melihat anak sendiri. Jangan kongsi kata laluan anda. Sesi log masuk ditamatkan secara automatik selepas tempoh tidak aktif."],
 ["Tempoh simpanan","Data disimpan selagi murid berdaftar di Kelas. Selepas murid berhenti, data dipadam atas permintaan waris."],
 ["Hak waris","Anda boleh meminta untuk melihat, membetulkan atau memadam data anak anda, serta menarik balik persetujuan ini, dengan menghubungi guru. Menarik balik persetujuan bermakna akaun tidak dapat digunakan lagi."],
 ["Penyimpanan pada peranti","Aplikasi menyimpan sesi log masuk dan pilihan anda (bahasa, tema, saiz tulisan) pada peranti anda. Tiada penjejakan iklan."],
@@ -595,7 +630,7 @@ en:{t:"Ar-Rayyan Quran Class Privacy Policy",k:"Last updated: December 2026",p:[
 ["Purpose","To record and report students’ progress to guardians, manage fees and receipts, send announcements and reminders, and generate reports and certificates."],
 ["Who can see it","The teacher can see all records. A guardian can only see their own child’s records. Announcements marked for everyone can be seen by anyone who opens the site before logging in, and should not contain student data."],
 ["Sharing","Data is not sold and is not shared with third parties, except technical service providers needed to run this app or where required by law."],
-["Storage and security","Data is stored on a cloud service (Supabase database) and the site is hosted on GitHub Pages. Servers may be located outside Malaysia. Access is controlled by accounts and passwords, and each guardian can only see their own child. Do not share your password."],
+["Storage and security","Data is stored on a cloud service (Supabase database) and the site is hosted on GitHub Pages. Servers may be located outside Malaysia. Access is controlled by accounts and passwords, and each guardian can only see their own child. Do not share your password. Login sessions end automatically after a period of inactivity."],
 ["Retention","Data is kept while the student is enrolled in the Class. After a student leaves, data is deleted on the guardian’s request."],
 ["Your rights","You may ask to see, correct or delete your child’s data, and withdraw this consent, by contacting the teacher. Withdrawing consent means the account can no longer be used."],
 ["Storage on your device","The app stores your login session and preferences (language, theme, text size) on your device. There is no advertising tracking."],
@@ -606,7 +641,7 @@ ar:{t:"سياسة الخصوصية لفصل الريان لتعليم القرآ
 ["الغرض","تسجيل تقدّم الطلاب وإبلاغ أولياء الأمور به، وإدارة الرسوم والإيصالات، وإرسال الإعلانات والتذكيرات، وإنشاء التقارير والشهادات."],
 ["من يمكنه الاطلاع","يستطيع المعلّم رؤية جميع السجلات. ولا يستطيع ولي الأمر إلا رؤية سجلات طفله. الإعلانات المحددة للجميع يمكن لأي شخص يفتح الموقع رؤيتها قبل تسجيل الدخول، ولا ينبغي أن تحتوي على بيانات الطلاب."],
 ["المشاركة","لا تُباع البيانات ولا تُشارك مع أطراف ثالثة، إلا مزوّدي الخدمات التقنية اللازمين لتشغيل هذا التطبيق أو عند اشتراط القانون."],
-["التخزين والأمان","تُخزَّن البيانات على خدمة سحابية (قاعدة بيانات Supabase) ويُستضاف الموقع على GitHub Pages. قد تقع الخوادم خارج ماليزيا. يُتحكَّم بالوصول عبر الحسابات وكلمات المرور، ولا يرى كل ولي أمر إلا طفله. لا تشارك كلمة المرور."],
+["التخزين والأمان","تُخزَّن البيانات على خدمة سحابية (قاعدة بيانات Supabase) ويُستضاف الموقع على GitHub Pages. قد تقع الخوادم خارج ماليزيا. يُتحكَّم بالوصول عبر الحسابات وكلمات المرور، ولا يرى كل ولي أمر إلا طفله. لا تشارك كلمة المرور. تنتهي جلسات تسجيل الدخول تلقائياً بعد فترة من عدم النشاط."],
 ["مدة الاحتفاظ","تُحفظ البيانات ما دام الطالب مسجلاً في الفصل. بعد مغادرة الطالب تُحذف البيانات بناءً على طلب ولي الأمر."],
 ["حقوقك","يمكنك طلب الاطلاع على بيانات طفلك أو تصحيحها أو حذفها، وسحب هذه الموافقة، بالتواصل مع المعلّم. سحب الموافقة يعني تعذّر استخدام الحساب."],
 ["التخزين على جهازك","يخزّن التطبيق جلسة تسجيل الدخول وتفضيلاتك (اللغة والمظهر وحجم الخط) على جهازك. لا يوجد تتبّع إعلاني."],
@@ -924,8 +959,8 @@ $("isi").onclick=async e=>{const b=e.target;if(b.tagName!=="BUTTON")return;
  ralat("");b.disabled=true;
  try{
   if(b.id==="semua")pilih="";
-  else if(b.id==="masuk"){const{error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("kl").value});if(error)return ralat("Log masuk gagal: "+error.message)}
-  else if(b.id==="keluar"){await db.auth.signOut();id=null;tab="utama"}
+  else if(b.id==="masuk"){const{error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("kl").value});if(error)return ralat("Log masuk gagal: "+error.message);try{localStorage.setItem("aktif",String(Date.now()))}catch(e){}}
+  else if(b.id==="keluar"){buangAktif();await db.auth.signOut();id=null;tab="utama"}
   else if(b.id==="tambah"){const n=$("nb").value.trim();if(!n)return ralat("Isi nama murid.");id=(await q(db.from("murid").insert({nama:n,tahap_mula:+$("tb").value}).select().single())).id}
   else if(b.id==="simpan"){const ms=$("ms").value.trim();if(!$("tk").value||!/^\d{1,3}(\s*[-,]\s*\d{1,3})?$/.test(ms))return ralat("Isi tarikh dan muka surat yang sah.");
    await q(db.from("rekod_bacaan").insert({murid_id:id,tarikh:$("tk").value,tahap:tahap(murid.find(x=>x.id===id)),muka_surat:ms,gred:$("gr").value,tamat:!!($("tm")&&$("tm").checked&&($("gr").value==="A"||tahap(murid.find(x=>x.id===id))>6))}))}
@@ -985,6 +1020,9 @@ $("isi").onchange=async e=>{const s=e.target;
 $("isi").onkeydown=e=>{if(e.key==="Enter"&&e.target.id==="kl"){const b=$("masuk");if(b)b.click()}};
 $("nav").onclick=async e=>{const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;sunting=null;$("siar").textContent=b.lastChild.textContent;if(guru&&tab==="utama"&&(!dash||dash.b!==dashBln)){papar();await muatDash()}papar();window.scrollTo(0,0)};
 $("menu").onclick=()=>{tab="lagi";papar();window.scrollTo(0,0)};
+["pointerdown","keydown","touchstart","scroll","click"].forEach(ev=>{if(document.addEventListener)document.addEventListener(ev,tandaAktif,{capture:true,passive:true})});
+if(document.addEventListener)document.addEventListener("visibilitychange",()=>{if(!document.hidden)semakIdle()});
+setInterval(semakIdle,5000);
 applyAks();applyLang();
 muat().catch(()=>{});
 
